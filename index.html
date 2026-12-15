@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160f24">
+  <meta name="description" content="Изучай сборку кубика Рубика 3×3 по CFOP: 41 случай F2L, 57 OLL и 21 PLL с алгоритмами и схемами. Бесплатный онлайн-таймер для спидкубинга.">
+  <meta name="keywords" content="спидкубинг, алгоритмы CFOP, F2L 3×3, OLL 3×3, PLL 3×3, таймер кубика Рубика">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CubeFlow">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3">
+  <meta property="og:description" content="Изучай сборку кубика Рубика 3×3 по CFOP: полный каталог F2L, OLL и PLL с наглядными схемами и онлайн-таймером.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3">
+  <meta name="twitter:description" content="Полный каталог алгоритмов CFOP и онлайн-таймер для спидкубинга 3×3.">
+  <meta name="google-adsense-account" content="">
+  <script>
+    (() => {
+      const publisherId = document.querySelector('meta[name="google-adsense-account"]')?.content.trim() || '';
+      if (!/^ca-pub-\\d+$/.test(publisherId) || document.querySelector('#google-adsense-loader')) return;
+      const adsenseScript = document.createElement('script');
+      adsenseScript.id = 'google-adsense-loader';
+      adsenseScript.async = true;
+      adsenseScript.crossOrigin = 'anonymous';
+      adsenseScript.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
+      document.head.append(adsenseScript);
+    })();
+  </script>
+  <title>CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='26' height='26' rx='4' fill='%23c5ff3d'/%3E%3Crect x='34' y='4' width='26' height='26' rx='4' fill='%238a62ff'/%3E%3Crect x='4' y='34' width='26' height='26' rx='4' fill='%23f5f1e8'/%3E%3Crect x='34' y='34' width='26' height='26' rx='4' fill='%23ff5d76'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="CubeFlow — главная">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">cube<span>flow</span><b>®</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Главная навигация">
+      <a href="#home" data-page-link="home">Главная</a>
+      <a href="#f2l" data-page-link="f2l">F2L</a>
+      <a href="#oll" data-page-link="oll">OLL</a>
+      <a href="#pll" data-page-link="pll">PLL</a>
+      <a href="#timer" data-page-link="timer">Таймер</a>
+    </nav>
+    <a class="nav-cta" href="#timer"><span class="live-dot"></span> К тренировке <span class="arrow">↗</span></a>
+  </header>
+
+  <main id="top">
+    <div class="page-view" data-page-view="home">
+    <section class="hero page-shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-mark">✳</span> ТРЕНАЖЁР СПИДКУБЕРА <span class="eyebrow-line"></span> 3×3</div>
+        <h1 id="hero-title">Собирай<br>быстрее<span class="title-dot">.</span><br><span class="title-outline">Думай меньше.</span></h1>
+        <p class="hero-lead">CFOP, рабочие алгоритмы и точный таймер — всё, чтобы следующий солв был лучше предыдущего.</p>
+        <div class="hero-actions">
+          <a class="button button-lime" href="#timer">Запустить таймер <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#method">Разобрать CFOP <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-proof"><div class="proof-cubes" aria-hidden="true"><i>✳</i><i>✳</i><i>✳</i></div><span><strong>4 этапа</strong> от креста до PLL</span><span class="proof-divider"></span><span>Собирай свою скорость</span></div>
+      </div>
+
+      <div class="hero-art" aria-label="Графическая иллюстрация цветного кубика 3×3">
+        <div class="art-caption"><span>FIG. 001 / CUBE IN MOTION</span><span class="caption-cross">＋</span></div>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="cube-wrap" aria-hidden="true">
+          <div class="cube-3d">
+            <div class="cube-face face-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="cube-face face-front"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="cube-face face-right"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="art-coordinate coord-a">R U R′ U′</div><div class="art-coordinate coord-b">F2L // 02</div>
+        <div class="art-stamp"><span>TURN</span><b>∞</b><span>REPEAT</span></div>
+        <div class="art-bottom"><span><i class="live-dot"></i> MADE FOR PRACTICE</span><span>45° 09′ 08″ N</span></div>
+      </div>
+      <div class="hero-bottom-note"><span>01 / 03</span><span class="note-rule"></span><span>THE SPEEDCUBING WORKSPACE</span><span class="scroll-cue">SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="method-section section-pad" id="method" aria-labelledby="method-title">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><div class="eyebrow"><span class="section-index">01</span> МЕТОД СБОРКИ</div><h2 id="method-title">Четыре шага.<br><span>Один поток.</span></h2></div>
+          <p class="section-intro">CFOP разбивает решение куба на понятные этапы. Освой каждый отдельно — и постепенно соединяй их в один плавный солв.</p>
+        </div>
+        <div class="method-layout">
+          <div class="stage-list" role="tablist" aria-label="Этапы метода CFOP">
+            <button class="stage-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="stage-detail" data-stage="cross"><span class="stage-count">01</span><span class="stage-tab-text"><strong>Cross</strong><small>Собери крест</small></span><span class="stage-letter">C</span><span class="stage-chevron">↗</span></button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="f2l"><span class="stage-count">02</span><span class="stage-tab-text"><strong>F2L</strong><small>Первые два слоя</small></span><span class="stage-letter">F</span><span class="stage-chevron">↗</span></button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="oll"><span class="stage-count">03</span><span class="stage-tab-text"><strong>OLL</strong><small>Ориентируй верх</small></span><span class="stage-letter">O</span><span class="stage-chevron">↗</span></button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="pll"><span class="stage-count">04</span><span class="stage-tab-text"><strong>PLL</strong><small>Расставь элементы</small></span><span class="stage-letter">P</span><span class="stage-chevron">↗</span></button>
+            <div class="stage-foot"><span class="stage-foot-dot"></span><span>СОБИРАЙ В СВОЁМ ТЕМПЕ</span><span class="stage-foot-count">4 / 4</span></div>
+          </div>
+          <article class="stage-detail" id="stage-detail" role="tabpanel" aria-live="polite" tabindex="0">
+            <div class="detail-top"><span class="detail-label" id="stage-label">STAGE 01 / CROSS</span><span class="detail-symbol" id="stage-symbol">✳</span></div>
+            <h3 id="stage-name">Крест</h3>
+            <p class="detail-lead" id="stage-description">Собери четыре ребра вокруг выбранного центра. Цвет боковой наклейки каждого ребра должен совпасть с центром своей грани.</p>
+            <div class="detail-tip"><span class="tip-icon">↳</span><div><strong>Совет тренера</strong><p id="stage-tip">Планируй крест заранее: найди все четыре ребра до старта и попробуй уложиться в 8 ходов.</p></div></div>
+            <div class="detail-footer"><span class="detail-moves" id="stage-moves">ЦЕЛЬ · 8 ХОДОВ ИЛИ МЕНЬШЕ</span><a href="#algorithms" id="stage-alg-link">К алгоритмам <span>↗</span></a></div>
+            <div class="detail-progress" aria-hidden="true"><span id="stage-progress"></span></div>
+          </article>
+        </div>
+        <div class="cfop-equation" aria-label="Формула метода CFOP: крест плюс F2L плюс OLL плюс PLL">
+          <span class="equation-kicker">ФОРМУЛА МЕТОДА</span><b>C</b><span>+</span><b>F2L</b><span>+</span><b>OLL</b><span>+</span><b>PLL</b><span class="equation-equals">=</span><strong>СОБРАНО</strong>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <div class="page-view" data-page-view="algorithms" hidden>
+    <section class="algorithms-section section-pad" id="algorithms" aria-labelledby="algorithms-title">
+      <div class="page-shell">
+        <div class="section-heading algorithms-heading">
+          <div><div class="eyebrow"><span class="section-index">02</span> БИБЛИОТЕКА ХОДОВ</div><h2 id="algorithms-title">Алгоритмы<br><span>без магии.</span></h2></div>
+          <p class="section-intro">Полный список CFOP: 41 случая F2L, 57 OLL и 21 PLL. Найди номер или название, разбери схему исходного состояния и скопируй алгоритм.</p>
+        </div>
+        <p class="seo-intro">Справочник алгоритмов CFOP для кубика Рубика 3×3: F2L помогает собрать первые два слоя, OLL — ориентировать верхнюю грань, PLL — переставить элементы последнего слоя. Используй поиск по названию, номеру случая или записи ходов и тренируй решения с таймером спидкубинга.</p>
+        <div class="algorithm-toolbar">
+          <label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="algorithm-search" type="search" placeholder="Найти алгоритм или случай…" autocomplete="off"><kbd>/</kbd></label>
+          <div class="filter-tabs" id="algorithm-filters" role="group" aria-label="Фильтр алгоритмов">
+            <button class="filter-chip" type="button" data-filter="all" aria-pressed="false">Все <span>119</span></button>
+            <button class="filter-chip is-active" type="button" data-filter="F2L" aria-pressed="true">F2L <span>41</span></button>
+            <button class="filter-chip" type="button" data-filter="OLL" aria-pressed="false">OLL <span>57</span></button>
+            <button class="filter-chip" type="button" data-filter="PLL" aria-pressed="false">PLL <span>21</span></button>
+          </div>
+        </div>
+        <aside class="f2l-sheet-note" id="f2l-sheet-note" aria-label="Как пользоваться шпаргалкой F2L">
+          <span class="f2l-sheet-index">F2L<br>41 CASES</span>
+          <div class="f2l-sheet-copy"><strong>Найди пару на кубике — формула рядом.</strong><span>Схема показывает состояние перед последовательностью; сравни расположение уголка и ребра и повтори ходы.</span></div>
+          <span class="f2l-sheet-orientation">U / F / R<br><small>ВЕРХ · ФРОНТ · ПРАВО</small></span>
+        </aside>
+        <div class="algorithm-results" aria-live="polite"><span id="algorithm-result-count">41 из 119 случаев</span><span>ПОЛНЫЙ CFOP · F2L 41 / OLL 57 / PLL 21</span></div>
+        <div class="algorithm-list" id="algorithm-list" aria-live="polite"></div>
+        <div class="notation-note"><span class="notation-icon">i</span><div><strong>Как читать схему и нотацию</strong><p>Кубик показывает исходное состояние, восстановленное обратным применением алгоритма к собранной модели; схема пересчитывается отдельно для каждого случая. Буква — поворот на 90° по часовой; <code>'</code> — против; <code>2</code> — на 180°. Источники наборов: <a href="https://cubequest.site/en/rubik-cube/f2l/basic/" target="_blank" rel="noreferrer">F2L</a>, <a href="https://speedcubedb.com/a/3x3/OLL" target="_blank" rel="noreferrer">OLL</a>, <a href="https://cubingcheatsheet.com/algs3x_pll.html" target="_blank" rel="noreferrer">PLL</a>.</p></div><span class="notation-faces" aria-hidden="true">R · U · F · L · D · B</span></div>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" data-page-view="timer" hidden>
+    <section class="timer-section section-pad" id="timer" aria-labelledby="timer-title">
+      <div class="page-shell">
+        <div class="timer-head">
+          <div><div class="eyebrow"><span class="section-index">03</span> ТВОЯ ТРЕНИРОВКА</div><h2 id="timer-title">На старт.<br><span>Внимание. Куб.</span></h2></div>
+          <div class="timer-session"><span class="session-pulse"></span><span>СЕССИЯ АКТИВНА</span><span class="session-divider"></span><span id="session-date">15 ДЕК 2026</span></div>
+        </div>
+        <div class="timer-workspace">
+          <div class="timer-main-panel">
+            <div class="scramble-header"><span>ТВОЙ СКРАМБЛ <i class="scramble-dot"></i></span><button id="new-scramble" class="icon-button" type="button" aria-label="Сгенерировать новый скрамбл" title="Новый скрамбл">⟳</button></div>
+            <div class="scramble-text" id="scramble-text" aria-live="polite">R U R′ U′ F2 D L′ U2</div>
+            <div class="timer-display-wrap"><div class="timer-glow" aria-hidden="true"></div><div class="timer-display" id="clock" aria-live="off">0.00</div><span class="timer-state" id="timer-status">ГОТОВ К СТАРТУ</span></div>
+            <button id="timer-button" class="timer-start" type="button"><span class="start-icon" id="start-icon">▶</span><span id="timer-button-label">Нажми, чтобы начать</span><kbd>SPACE</kbd></button>
+            <div class="timer-help"><span><i class="keycap">ПРОБЕЛ</i> удерживай 0.3 с и отпусти для старта</span><span>или нажми кнопку</span></div>
+          </div>
+          <aside class="stats-panel" aria-label="Статистика тренировки">
+            <div class="stats-title"><span>ТВОИ ПОКАЗАТЕЛИ</span><span class="stats-spark">↗</span></div>
+            <div class="stat-row"><span>Сборок в сессии</span><strong id="attempt-count">0</strong></div>
+            <div class="stat-row"><span>Лучшее время</span><strong id="best-time">—</strong></div>
+            <div class="stat-row"><span>Среднее Ao5</span><strong id="avg-time">—</strong></div>
+            <div class="stats-chart" aria-label="Последние времена сборок"><div class="chart-gridlines"><i></i><i></i><i></i></div><div class="chart-bars" id="chart-bars"></div></div>
+            <div class="chart-caption"><span>ПОСЛЕДНИЕ ПОПЫТКИ</span><span id="chart-range">—</span></div>
+            <div class="stats-foot"><span><i class="live-dot"></i> ДАННЫЕ ХРАНЯТСЯ НА ЭТОМ УСТРОЙСТВЕ</span></div>
+          </aside>
+        </div>
+        <div class="history-section">
+          <div class="history-heading"><div><span class="history-index">REC / 01</span><h3>История попыток</h3></div><button id="clear-history" class="clear-history" type="button">Очистить историю <span>↗</span></button></div>
+          <div class="history-list" id="history-list"><div class="history-empty"><span class="empty-cube">▦</span><span>Твои солвы появятся здесь после первой сборки.</span><span class="empty-arrow">↑</span></div></div>
+        </div>
+        <div class="timer-photo" role="img" aria-label="Кубик 3×3 и таймер на тренировочном столе">
+          <div class="photo-overlay"></div>
+          <div class="photo-label"><span class="photo-label-index">FIELD NOTES // 001</span><span>ОТ ПЕРВОГО ПОВОРОТА<br>ДО ЛИЧНОГО РЕКОРДА</span></div>
+          <span class="photo-side-mark">KEEP<br>TURNING</span>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+  <footer class="footer page-shell"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">cube<span>flow</span><b>®</b></span></a><span>СОБИРАЙ ЧИСТО. ЗАМЕРЯЙ ТОЧНО.</span><a href="#top">НАВЕРХ ↑</a><span class="footer-year">© 2026 CUBEFLOW</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="cube-viewer" id="cube-viewer" aria-labelledby="cube-viewer-title">
+    <section class="cube-viewer-panel">
+      <header class="cube-viewer-header">
+        <div><span class="viewer-eyebrow" id="cube-viewer-eyebrow">F2L · ИНТЕРАКТИВНАЯ СХЕМА</span><h2 id="cube-viewer-title">Случай 01 · F2L</h2><p id="cube-viewer-subtitle"></p></div>
+        <button class="viewer-close" type="button" data-viewer-close aria-label="Закрыть 3D-куб" title="Закрыть">×</button>
+      </header>
+      <div class="cube-viewer-canvas" id="cube-viewer-canvas"></div>
+      <output class="cube-viewer-status" id="cube-viewer-status">ГОТОВ К ВОСПРОИЗВЕДЕНИЮ</output>
+      <div class="cube-viewer-controls">
+        <button class="cube-viewer-play" id="cube-viewer-play" type="button"><span aria-hidden="true">▶</span> Воспроизвести</button>
+        <button class="viewer-reset" id="cube-viewer-reset" type="button" aria-label="Сбросить куб" title="Сбросить куб">↻</button>
+        <label class="viewer-speed"><span>СКОРОСТЬ</span><input id="cube-viewer-speed" type="range" min="0.5" max="2" step="0.25" value="1"><output id="cube-viewer-speed-label" for="cube-viewer-speed">1×</output></label>
+      </div>
+      <div class="cube-viewer-moves" id="cube-viewer-moves" aria-label="Ходы алгоритма"></div>
+      <p class="cube-viewer-hint">Потяни куб, чтобы повернуть его. Формула проигрывается ход за ходом.</p>
+    </section>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

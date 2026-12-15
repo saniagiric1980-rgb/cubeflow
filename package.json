@@ -1,0 +1,11 @@
+{
+  "name": "cubeflow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
