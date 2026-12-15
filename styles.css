@@ -269,3 +269,4 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
   .topbar{flex-wrap:wrap}
   .main-nav{order:3;flex:0 0 100%;width:100%;justify-content:space-between;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-top:5px;border-top:1px solid var(--line)}
 }
+.timer-photo{background-image:url('./assets/cubeflow-training.webp')}
