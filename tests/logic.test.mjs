@@ -68,7 +68,7 @@ test('all catalog entries have a distinct human-readable case name', () => {
   assert.equal(new Set(names).size, 119);
   assert.equal(caseDisplayName(algorithms.find(item => item.id === 'F2L-01')), 'F2L 01');
   assert.match(caseDisplayName(algorithms.find(item => item.id === 'OLL-01')), /OLL 01 · Точка/);
-  assert.match(caseDisplayName(algorithms.find(item => item.id === 'PLL-H')), /H-perm · Только рёбра/);
+  assert.match(caseDisplayName(algorithms.find(item => item.id === 'PLL-H')), /H-perm \(Противоположные рёбра \/ Крест\)/);
 });
 
 test('all catalog sequences parse with the supported cube notation', () => {
@@ -107,7 +107,7 @@ test('slice turns update center sticker positions in the simulator', () => {
   }
 });
 
-test('each case diagram is generated in a consistent yellow-top, green-front orientation', () => {
+test('each case diagram is generated in a consistent yellow-top, blue-front orientation', () => {
   for (const item of algorithms) {
     const faces = cubeFacesForAlgorithm(item.algorithm);
     assert.equal(faces.U.length, 9, item.id);
@@ -115,17 +115,41 @@ test('each case diagram is generated in a consistent yellow-top, green-front ori
     assert.equal(faces.R.length, 9, item.id);
     assert.equal(faces.U[4], 'U', item.id);
     assert.equal(faces.F[4], 'F', item.id);
-    assert.match(createCubeDiagram(item), new RegExp(`aria-label="3D-схема исходного состояния перед алгоритмом ${item.stage}`));
+    assert.match(createCubeDiagram(item), new RegExp(`aria-label="${item.stage === 'F2L' ? '3D' : '2D'}-схема исходного состояния перед алгоритмом ${item.stage}`));
   }
   const f2lSvg = createCubeDiagram(algorithms.find(item => item.id === 'F2L-01'));
   assert.match(f2lSvg, /cube-diagram--f2l/);
-  const f2lFaces = cubeFacesForAlgorithm(algorithms.find(item => item.id === 'F2L-01').algorithm);
-  for (const [face, color] of [['U', '#7a7580'], ['F', '#f14a56'], ['R', '#35c875']]) {
-    const visibleStickers = ['U', 'F', 'R'].flatMap(visibleFace => f2lFaces[visibleFace]).filter(sticker => sticker === face).length;
-    const coloredStickers = f2lSvg.match(new RegExp(`fill="${color}"`, 'g'))?.length ?? 0;
-    assert.equal(coloredStickers, visibleStickers, `${face} face retains its reference color`);
-  }
+  const yellowCount = f2lSvg.match(/fill="#ffd500"/g)?.length ?? 0;
+  const blueCount = f2lSvg.match(/fill="#2094f3"/g)?.length ?? 0;
+  const redCount = f2lSvg.match(/fill="#ef4444"/g)?.length ?? 0;
+  assert.equal(yellowCount, 1, 'F2L diagram highlights only the U center in yellow');
+  assert.ok(blueCount >= 2, 'F2L diagram highlights target blue stickers');
+  assert.ok(redCount >= 2, 'F2L diagram highlights target red stickers');
   const oll27 = cubeFacesForAlgorithm(algorithms.find(item => item.id === 'OLL-27').algorithm);
   const oll26 = cubeFacesForAlgorithm(algorithms.find(item => item.id === 'OLL-26').algorithm);
   assert.notDeepEqual(oll27.U, oll26.U);
+});
+
+test('all 57 OLL algorithms are unique and keep F2L and bottom D layer solved', () => {
+  const olls = algorithms.filter(item => item.stage === 'OLL');
+  assert.strictEqual(olls.length, 57);
+  for (const item of olls) {
+    const faces = cubeFacesForAlgorithm(item.algorithm);
+    assert.ok(faces.D.every(c => c === 'D'), `${item.id} must preserve D layer`);
+    for (const f of ['F', 'R', 'B', 'L']) {
+      assert.ok(faces[f].slice(3).every(c => c === f), `${item.id} must preserve ${f} F2L rows`);
+    }
+    const svg = createCubeDiagram(item);
+    assert.ok(svg.includes('#ffd500'), `${item.id} OLL 2D diagram must use yellow`);
+  }
+});
+
+test('all 21 PLL algorithms render arrows with zero grey D stickers', () => {
+  const plls = algorithms.filter(item => item.stage === 'PLL');
+  assert.strictEqual(plls.length, 21);
+  for (const item of plls) {
+    const svg = createCubeDiagram(item);
+    assert.ok((svg.match(/<line /g) || []).length >= 2, `${item.id} must draw permutation arrows`);
+    assert.ok(!svg.includes('#e2e5ea'), `${item.id} must not leak D stickers onto U layer`);
+  }
 });

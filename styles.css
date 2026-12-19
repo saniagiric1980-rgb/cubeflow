@@ -270,3 +270,11 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
   .main-nav{order:3;flex:0 0 100%;width:100%;justify-content:space-between;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-top:5px;border-top:1px solid var(--line)}
 }
 .timer-photo{background-image:url('./assets/cubeflow-training.webp')}
+
+/* 3D player progress slider & clickable move chips */
+.viewer-progress-wrap{padding:2px 0 8px}
+.viewer-progress{width:100%;accent-color:#c5ff3d;cursor:pointer}
+.cube-viewer-moves button.viewer-move{cursor:pointer}
+.cube-viewer-moves button.viewer-move:hover{border-color:rgba(197,255,61,.65)}
+.cube-viewer-moves button.viewer-move.is-current{border-color:var(--lime);background:var(--lime);color:#171322;font-weight:700}
+.cube-viewer-moves button.viewer-move.is-done{border-color:rgba(53,200,117,.48);background:rgba(53,200,117,.18);color:#9bf0be}
