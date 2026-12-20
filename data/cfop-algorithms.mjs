@@ -595,7 +595,7 @@ export const algorithms = [
     "caseId": "19",
     "title": "OLL 19",
     "group": "Dot Case",
-    "algorithm": "R' F R U R' U' R2 F' R2 U' R' U R U R'",
+    "algorithm": "R' F R U R U' R2 F' R2 U' R' U R U R'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 14
   },
@@ -605,7 +605,7 @@ export const algorithms = [
     "caseId": "20",
     "title": "OLL 20",
     "group": "Dot Case",
-    "algorithm": "r U' r' F' U F",
+    "algorithm": "r U' r' U' r U r' F' U F",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 14
   },
@@ -725,7 +725,7 @@ export const algorithms = [
     "caseId": "32",
     "title": "OLL 32",
     "group": "P Shapes",
-    "algorithm": "R' U F U R U' R' F' R",
+    "algorithm": "R' U' F U R U' R' F' R",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -765,7 +765,7 @@ export const algorithms = [
     "caseId": "36",
     "title": "OLL 36",
     "group": "W Shapes",
-    "algorithm": "F R U' R' U R' F'",
+    "algorithm": "F R U' R' U' R U  R' F'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -815,7 +815,7 @@ export const algorithms = [
     "caseId": "41",
     "title": "OLL 41",
     "group": "Awkward Shapes",
-    "algorithm": "r U R' U R U' r'",
+    "algorithm": "r U R' U R U' U' r'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -825,7 +825,7 @@ export const algorithms = [
     "caseId": "42",
     "title": "OLL 42",
     "group": "Awkward Shapes",
-    "algorithm": "r' R2 U R' U R' U' R U r R'",
+    "algorithm": "r' R2 U R' U R U' U' R' U r R'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -865,7 +865,7 @@ export const algorithms = [
     "caseId": "46",
     "title": "OLL 46",
     "group": "C Shapes",
-    "algorithm": "r U' U' R' U' R U' R U' r'",
+    "algorithm": "r U' U' R' U' R U R' U' R U' r'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -925,7 +925,7 @@ export const algorithms = [
     "caseId": "52",
     "title": "OLL 52",
     "group": "Line Shapes",
-    "algorithm": "f R U R2 U' R' U R2 U' R f'",
+    "algorithm": "f R U R2 U' R' U R2 U' R' f'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -935,7 +935,7 @@ export const algorithms = [
     "caseId": "53",
     "title": "OLL 53",
     "group": "L Shapes",
-    "algorithm": "R U R' U' R' U' R F' U' F R U R'",
+    "algorithm": "R U R' U' R U' R' F' U' F R U R'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -945,7 +945,7 @@ export const algorithms = [
     "caseId": "54",
     "title": "OLL 54",
     "group": "L Shapes",
-    "algorithm": "R' U' R U' R' U2 R F R F' U' F'",
+    "algorithm": "R' U' R U' R' U2 R F R U R' U' F'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
@@ -965,19 +965,21 @@ export const algorithms = [
     "caseId": "56",
     "title": "OLL 56",
     "group": "Line Shapes",
-    "algorithm": "R U R' U R' U' R U' R' F R F'",
+    "algorithm": "R U R' U R U' R' U' R' F R F'",
     "source": "https://online.fliphtml5.com/hsroh/luel/",
     "sourcePage": 15
   },
   {
-    "id": "OLL-57",
-    "stage": "OLL",
-    "caseId": "57",
-    "title": "OLL 57",
-    "group": "All Corners Oriented",
-    "algorithm": "R' U' R U' R' U R U R' U R U l' U' R' U",
-    "source": "https://online.fliphtml5.com/hsroh/luel/",
-    "sourcePage": 15
+    
+  "id": "OLL-57",
+  "stage": "OLL",
+  "caseId": "57",
+  "title": "Буква W",
+  "group": "W Shapes",
+  "algorithm": "R' U' R U' R' U R U l U' R' U",
+  "source": "https://online.fliphtml5.com/hsroh/luel/",
+  "sourcePage": 15
+
   },
   {
     "id": "PLL-Ua",
