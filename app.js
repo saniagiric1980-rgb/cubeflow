@@ -423,19 +423,6 @@ $('#clear-history').addEventListener('click', () => {
   showToast('История очищена');
 });
 
-// Реклама нужна только на боевом сайте: в локальном превью сторонний скрипт
-// (AdSense) бесполезен и может мешать загрузке страницы.
-function loadAds() {
-  const host = window.location?.hostname || '';
-  if (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.e2b.app') || host.endsWith('.local')) return;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5483611333393248';
-  script.crossOrigin = 'anonymous';
-  document.head.append(script);
-}
-loadAds();
-
 const date = new Intl.DateTimeFormat('ru', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()).replace('.', '').toUpperCase();
 $('#session-date').textContent = date;
 updateAlgorithmCounts();
