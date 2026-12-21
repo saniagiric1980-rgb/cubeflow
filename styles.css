@@ -283,6 +283,3 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
 .stat-hint{display:block;margin-top:3px;color:#7e778b;font:7px var(--font-mono);letter-spacing:.05em}
 .stat-hint[hidden]{display:none}
 
-/* Диагностическая полоса: показывается только при реальной ошибке запуска */
-.fatal-error{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:10px 14px;background:#7a1a1a;color:#fff;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;border-top:1px solid #ff8d8d}
-.fatal-error[hidden]{display:none}
