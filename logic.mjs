@@ -517,28 +517,57 @@ function crossStartFaces(item) {
   return stateToFaces(applyAlgorithm(solvedCubeState(), invertAlgorithm(item.algorithm)));
 }
 
-function drawCrossSideRows(faces, { ox, oy, cell, bar, colorFor, muted }) {
+// Пары наклеек, образующие рёбра куба: нужны, чтобы находить на схеме именно
+// крестовые рёбра и подсвечивать только их.
+const EDGE_FACELET_PAIRS = [
+  [['D', 1], ['F', 7]], [['D', 3], ['L', 7]], [['D', 5], ['R', 7]], [['D', 7], ['B', 7]],
+  [['U', 7], ['F', 1]], [['U', 3], ['L', 1]], [['U', 5], ['R', 1]], [['U', 1], ['B', 1]],
+  [['F', 5], ['R', 3]], [['F', 3], ['L', 5]], [['B', 3], ['R', 5]], [['B', 5], ['L', 3]]
+];
+const CROSS_COLOR_PAIRS = [['D', 'F'], ['D', 'L'], ['D', 'R'], ['D', 'B']];
+
+// Ключи наклеек, которые принадлежат четырём белым рёбрам креста.
+function crossStickerKeys(faces) {
+  const keys = new Set();
+  for (const pair of CROSS_COLOR_PAIRS) {
+    const wanted = [...pair].sort().join('');
+    for (const [[f1, i1], [f2, i2]] of EDGE_FACELET_PAIRS) {
+      if ([faces[f1][i1], faces[f2][i2]].sort().join('') === wanted) {
+        keys.add(`${f1}:${i1}`);
+        keys.add(`${f2}:${i2}`);
+        break;
+      }
+    }
+  }
+  return keys;
+}
+
+function drawCrossSideRows(faces, { ox, oy, cell, bar, colorFor, muted, keys }) {
   const parts = [];
   // Как и в схемах OLL/PLL: у граней B и R порядок колонок обратный, потому что
   // мы смотрим на куб сверху, а фронт находится внизу картинки.
   const columnOrder = { B: [2, 1, 0], F: [0, 1, 2], L: [0, 1, 2], R: [2, 1, 0] };
-  const gapFor = row => 2.5 + row * (bar + 1.5);
-  for (const row of [0, 1]) {
-    const offset = gapFor(row);
+  // Три ряда боковых граней: верхний (рёбра верхнего слоя), средний (застрявшие
+  // между слоями) и нижний (уже стоящие в нижнем слое). Цветными остаются только
+  // наклейки крестовых рёбер, остальное приглушено.
+  for (const row of [0, 1, 2]) {
+    const offset = 2.5 + row * (bar + 1.2);
     for (const face of ['B', 'F']) {
       const y = face === 'B' ? oy - bar - offset : oy + cell * 3 + offset;
-      columnOrder[face].forEach((col, index) => {
-        const isEdgeSlot = index === 1;
-        const fill = isEdgeSlot ? colorFor(faces[face][row * 3 + col]) : muted;
-        if (fill) parts.push(`<rect x="${ox + index * cell + 2}" y="${y}" width="${cell - 4}" height="${bar}" rx="1.2" fill="${fill}"/>`);
+      columnOrder[face].forEach((col, position) => {
+        const index = row * 3 + col;
+        const isCross = keys.has(`${face}:${index}`);
+        const fill = isCross ? colorFor(faces[face][index]) : muted;
+        if (fill) parts.push(`<rect x="${ox + position * cell + 2}" y="${y}" width="${cell - 4}" height="${bar}" rx="1.2" fill="${fill}"/>`);
       });
     }
     for (const face of ['L', 'R']) {
       const x = face === 'L' ? ox - bar - offset : ox + cell * 3 + offset;
-      columnOrder[face].forEach((col, index) => {
-        const isEdgeSlot = index === 1;
-        const fill = isEdgeSlot ? colorFor(faces[face][row * 3 + col]) : muted;
-        if (fill) parts.push(`<rect x="${x}" y="${oy + index * cell + 2}" width="${bar}" height="${cell - 4}" rx="1.2" fill="${fill}"/>`);
+      columnOrder[face].forEach((col, position) => {
+        const index = row * 3 + col;
+        const isCross = keys.has(`${face}:${index}`);
+        const fill = isCross ? colorFor(faces[face][index]) : muted;
+        if (fill) parts.push(`<rect x="${x}" y="${oy + position * cell + 2}" width="${bar}" height="${cell - 4}" rx="1.2" fill="${fill}"/>`);
       });
     }
   }
@@ -552,22 +581,23 @@ export function createCrossDiagram(item) {
   const ox = 13;
   const oy = 13;
   const bar = 5.5;
-  const pad = bar * 2 + 6;
+  const pad = 2.5 + 2 * (bar + 1.2) + bar + 2;
   const background = '#191327';
   const border = '#4b3f66';
   const empty = '#241d3a';
   const parts = [`<rect x="${1 - pad}" y="${1 - pad}" width="${102 + pad * 2}" height="${102 + pad * 2}" rx="7" fill="${background}" stroke="${border}" stroke-width="1"/>`];
-  // Для креста важны только центр и рёбра: углы верхней грани приглушаем, иначе
-  // схема читается как «сверху всё белое» и непонятно, что вообще собирать.
-  const cornerCells = new Set([0, 2, 6, 8]);
+  // На схеме светятся только центр и наклейки четырёх белых рёбер: остальное
+  // приглушено, иначе верхняя грань читается как «здесь всё уже собрано».
+  const keys = crossStickerKeys(faces);
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       const index = row * 3 + col;
-      const fill = cornerCells.has(index) ? empty : (CUBE_COLORS[faces.U[index]] ?? empty);
+      const visible = index === 4 || keys.has(`U:${index}`);
+      const fill = visible ? (CUBE_COLORS[faces.U[index]] ?? empty) : empty;
       parts.push(`<rect x="${ox + col * cell}" y="${oy + row * cell}" width="${cell}" height="${cell}" fill="${fill}" stroke="${border}" stroke-width="1.2"/>`);
     }
   }
-  parts.push(...drawCrossSideRows(faces, { ox, oy, cell, bar, muted: empty, colorFor: color => CUBE_COLORS[color] ?? null }));
+  parts.push(...drawCrossSideRows(faces, { ox, oy, cell, bar, muted: empty, keys, colorFor: color => CUBE_COLORS[color] ?? null }));
   const box = 104 + pad * 2;
   return `<svg class="cube-diagram cube-diagram--2d cube-diagram--cross" viewBox="${-pad} ${-pad} ${box} ${box}" role="img" aria-label="Схема креста ${title}: вид сверху; белые клетки — рёбра, которые уже на месте, цветные показывают, куда нужно поставить ребро" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
 }

@@ -93,7 +93,7 @@ test('каждая позиция креста решается своим ал�
     faces.D[3] === 'D' && faces.L[7] === 'L' &&
     faces.D[5] === 'D' && faces.R[7] === 'R' &&
     faces.D[7] === 'D' && faces.B[7] === 'B';
-  assert.equal(crossCases.length, 6);
+  assert.equal(crossCases.length, 9);
   for (const item of crossCases) {
     const start = cubeFacesForAlgorithm(item.algorithm, { inverse: true, normalize: false });
     assert.equal(crossSolved(start), false, `${item.id}: крест должен быть не собран в исходной позиции`);
@@ -108,6 +108,9 @@ test('схема креста рисуется отдельным типом и 
     assert.match(svg, /cube-diagram--cross/, `${item.id}: схема должна быть типа cross`);
     const cells = svg.match(/<rect[^>]*width="26"/g) ?? [];
     assert.equal(cells.length, 9, `${item.id}: у верхней грани должно быть 9 клеток`);
+    // на схеме светятся только наклейки крестовых рёбер и центр верхней грани
+    const bright = (svg.match(/<rect[^>]*width="26"[^>]*fill="(?!\#241d3a)/g) ?? []).length;
+    assert.ok(bright >= 1 && bright <= 5, `${item.id}: слишком много подсвеченных клеток (${bright})`);
   }
   assert.equal(algorithms.some(item => item.stage === 'CROSS'), false, 'крест не должен попадать в каталог из 119 случаев');
 });
