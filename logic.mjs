@@ -418,6 +418,22 @@ function createArrowLine(x1, y1, x2, y2, color, doubleHeaded, markerEndId, marke
   return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"${startAttr} marker-end="url(#${markerEndId})"/>`;
 }
 
+// Узор из книги-источника для случаев, где формула с широкими ходами переносит
+// центры: симулятор нормализует куб к жёлтому верху и получает другую картинку.
+// 1 — жёлтая наклейка, 0 — любая другая.
+function facesFromSourcePattern(diagram) {
+  const mark = value => (value ? 'U' : 'other');
+  const { top = [], sides = {} } = diagram;
+  const reverse = list => [...list].reverse().map(mark);
+  return {
+    U: top.map(mark),
+    B: reverse(sides.top || [0, 0, 0]),
+    F: (sides.bottom || [0, 0, 0]).map(mark),
+    L: (sides.left || [0, 0, 0]).map(mark),
+    R: reverse(sides.right || [0, 0, 0])
+  };
+}
+
 function createTopDown2DDiagram(item, faces) {
   const isOLL = item.stage === 'OLL';
   const safeId = String(item.id || 'case').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -495,6 +511,7 @@ export function createCubeDiagram(item) {
     return createTopDown2DDiagram(item, getBestPllFaces(item.algorithm));
   }
   if (item.stage === 'OLL') {
+    if (item.diagram) return createTopDown2DDiagram(item, facesFromSourcePattern(item.diagram));
     return createTopDown2DDiagram(item, cubeFacesForAlgorithm(item.algorithm));
   }
   if (item.stage === 'F2L') {

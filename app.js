@@ -5,9 +5,9 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221b';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221c';
 
-import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221b';
+import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221c';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +15,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221b')
+    viewerPromise = import('./cube-viewer.js?v=20261221c')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
