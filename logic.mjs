@@ -583,14 +583,15 @@ const ollNameByMask = {"000010000|010111010111":"Точка (Пуля / Взлё
 export function caseDisplayName(item) {
   if (item.stage === 'F2L') return `F2L ${item.caseId}`;
   if (item.stage === 'OLL') {
-    let label = null;
-    if (item.algorithm) {
+    // Собственное название из источника (например, «Буква W» у OLL 57) главнее
+    // вычисленного по форме: так карточка совпадает с книгой, а разные случаи
+    // с одинаковой формой не получают одинаковый заголовок.
+    const hasCustomTitle = item.title && !/^OLL\s+\d+$/i.test(item.title.trim());
+    let label = hasCustomTitle ? item.title : null;
+    if (!label && item.algorithm) {
       try { label = ollNameByMask[ollCanonicalMaskKey(item.algorithm)] || null; } catch {}
     }
-    if (!label) {
-      const hasCustomTitle = item.title && !/^OLL\s+\d+$/i.test(item.title.trim());
-      label = hasCustomTitle ? item.title : (caseGroupLabels[item.group] ?? item.group);
-    }
+    if (!label) label = caseGroupLabels[item.group] ?? item.group;
     return `OLL ${item.caseId} · ${label}`;
   }
   if (item.stage === 'PLL') {

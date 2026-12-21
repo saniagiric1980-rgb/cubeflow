@@ -283,3 +283,5 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
 .stat-hint{display:block;margin-top:3px;color:#7e778b;font:7px var(--font-mono);letter-spacing:.05em}
 .stat-hint[hidden]{display:none}
 
+/* Заголовок карточки не должен ломаться на три строки в узкой колонке */
+.algo-content h3{text-wrap:balance;overflow-wrap:break-word}

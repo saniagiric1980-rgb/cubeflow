@@ -141,22 +141,20 @@ test('each case diagram is generated in a consistent yellow-top, blue-front orie
   assert.notDeepEqual(oll27.U, oll26.U);
 });
 
-// OLL-57 в книге-источнике записан без завершающего поворота x, поэтому его
-// последовательность не восстанавливает нижний слой. Данные источника не меняем,
-// но исключение фиксируем явно: остальные 56 случаев по-прежнему проверяются.
-const OLL_INCOMPLETE_IN_SOURCE = new Set(['OLL-57']);
-
 test('all 57 OLL algorithms are unique and keep F2L and bottom D layer solved', () => {
   const olls = algorithms.filter(item => item.stage === 'OLL');
   assert.strictEqual(olls.length, 57);
   for (const item of olls) {
-    if (!OLL_INCOMPLETE_IN_SOURCE.has(item.id)) {
-      const faces = cubeFacesForAlgorithm(item.algorithm);
-      assert.ok(faces.D.every(c => c === 'D'), `${item.id} must preserve D layer`);
-      for (const f of ['F', 'R', 'B', 'L']) {
-        assert.ok(faces[f].slice(3).every(c => c === f), `${item.id} must preserve ${f} F2L rows`);
-      }
+    const faces = cubeFacesForAlgorithm(item.algorithm);
+    assert.ok(faces.D.every(c => c === 'D'), `${item.id} must preserve D layer`);
+    for (const f of ['F', 'R', 'B', 'L']) {
+      assert.ok(faces[f].slice(3).every(c => c === f), `${item.id} must preserve ${f} F2L rows`);
     }
+    // Схема обязана совпадать с симуляцией: столько же жёлтых клеток, сколько
+    // жёлтых наклеек на верхней грани в состоянии «до алгоритма».
+    const diagramCells = [...createCubeDiagram(item).matchAll(/<rect x="\d+" y="\d+" width="26"[^>]*fill="([^"]+)"/g)].map(match => match[1]);
+    const yellowInDiagram = diagramCells.filter(color => color === '#ffd500').length;
+    assert.strictEqual(yellowInDiagram, faces.U.filter(c => c === 'U').length, `${item.id} diagram must match simulated top face`);
     const svg = createCubeDiagram(item);
     assert.ok(svg.includes('#ffd500'), `${item.id} OLL 2D diagram must use yellow`);
   }

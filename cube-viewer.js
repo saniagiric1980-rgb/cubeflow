@@ -20,7 +20,7 @@ import {
   shouldAnimateCubelet,
   solvedCubeState,
   stateToFaces
-} from './logic.mjs?v=20261221a';
+} from './logic.mjs?v=20261221b';
 
 
 // ============================================================
@@ -107,41 +107,6 @@ const SETTINGS = {
   showCenterMarks: true,
 
   debug: false
-
-};
-
-
-// ============================================================
-// РУЧНЫЕ НАСТРОЙКИ OLL
-// ============================================================
-
-const MANUAL_OLL_CASES = {
-
-  'OLL-57': {
-
-    name: 'Буква W',
-
-    // Оригинальная последовательность из книги.
-    algorithm: "R' U' R U' R' U R U l U' R' U",
-
-    // Ориентация собранного куба после алгоритма.
-    finalOrientation: "x'",
-
-    // Схема для проверки.
-    expectedTop: [
-      1, 0, 0,
-      1, 1, 0,
-      0, 1, 1
-    ],
-
-    expectedSides: {
-      top: [0, 1, 0],
-      right: [1, 1, 0],
-      bottom: [1, 0, 0],
-      left: [0, 0, 0]
-    }
-
-  }
 
 };
 
@@ -255,29 +220,7 @@ function getItemId(algorithmCase) {
 }
 
 
-function isManualOLL57(algorithmCase) {
-
-  return (
-
-    algorithmCase.stage === 'OLL' &&
-
-    (
-      getItemId(algorithmCase) === 'OLL-57' ||
-      String(algorithmCase.caseId) === '57'
-    )
-
-  );
-
-}
-
-
 function getViewerAlgorithm(algorithmCase) {
-
-  if (isManualOLL57(algorithmCase)) {
-
-    return MANUAL_OLL_CASES['OLL-57'].algorithm;
-
-  }
 
   return String(
     algorithmCase.algorithm ?? ''
@@ -317,46 +260,6 @@ function createInitialState(algorithmCase) {
   );
 
   const inverse = invertAlgorithm(algorithm);
-
-
-  // ----------------------------------------------------------
-  // OLL-57
-  // ----------------------------------------------------------
-
-  if (isManualOLL57(algorithmCase)) {
-
-    const manual = MANUAL_OLL_CASES['OLL-57'];
-
-    // Сначала ориентируем собранный куб так,
-    // как он будет ориентирован после алгоритма.
-
-    const finalState = applyAlgorithm(
-
-      solvedCubeState(),
-
-      manual.finalOrientation
-
-    );
-
-    // Затем выполняем обратный алгоритм.
-
-    const state = applyAlgorithm(
-
-      finalState,
-
-      inverse
-
-    );
-
-    if (SETTINGS.debug) {
-
-      validateOLL57(state, algorithm);
-
-    }
-
-    return state;
-
-  }
 
 
   // ----------------------------------------------------------
@@ -408,161 +311,6 @@ function createInitialState(algorithmCase) {
     inverse
 
   );
-
-}
-
-
-// ============================================================
-// ДИАГНОСТИКА OLL-57
-// ============================================================
-
-function validateOLL57(state, algorithm) {
-
-  const expected = MANUAL_OLL_CASES['OLL-57'];
-
-  const faces = stateToFaces(state);
-
-  const check = color => color === 'U' ? 1 : 0;
-
-  const top = faces.U.map(check);
-
-  const sides = {
-
-    top: [2, 1, 0].map(
-
-      index => check(faces.B[index])
-
-    ),
-
-    right: [2, 1, 0].map(
-
-      index => check(faces.R[index])
-
-    ),
-
-    bottom: [0, 1, 2].map(
-
-      index => check(faces.F[index])
-
-    ),
-
-    left: [0, 1, 2].map(
-
-      index => check(faces.L[index])
-
-    )
-
-  };
-
-  const topCorrect = top.every(
-
-    (value, index) =>
-
-      value === expected.expectedTop[index]
-
-  );
-
-  const sidesCorrect = Object.keys(sides).every(
-
-    side => sides[side].every(
-
-      (value, index) =>
-
-        value === expected.expectedSides[side][index]
-
-    )
-
-  );
-
-  const lowerLayersCorrect =
-
-    faces.D.every(color => color === 'D') &&
-
-    ['F', 'R', 'B', 'L'].every(
-
-      face => faces[face]
-        .slice(3)
-        .every(color => color === face)
-
-    );
-
-  const result = applyAlgorithm(
-
-    state,
-
-    algorithm
-
-  );
-
-  const solvesCube = isCubeSolved(result);
-
-  console.group('CubeFlow — проверка OLL-57');
-
-  console.log('Алгоритм:', algorithm);
-
-  console.log('Исходные грани:', faces);
-
-  console.log('Верхняя грань:');
-
-  console.table([
-
-    top.slice(0, 3),
-
-    top.slice(3, 6),
-
-    top.slice(6, 9)
-
-  ]);
-
-  console.log('Боковые наклейки:', sides);
-
-  console.table({
-
-    'Жёлтый центр сверху': faces.U[4] === 'U',
-
-    'Верхняя грань совпадает': topCorrect,
-
-    'Боковые полоски совпадают': sidesCorrect,
-
-    'Нижние два слоя собраны': lowerLayersCorrect,
-
-    'Алгоритм собирает куб': solvesCube
-
-  });
-
-  if (
-
-    !topCorrect ||
-
-    !sidesCorrect ||
-
-    !lowerLayersCorrect ||
-
-    !solvesCube
-
-  ) {
-
-    console.warn(
-
-      'OLL-57: обнаружено несовпадение со схемой книги.'
-
-    );
-
-  }
-
-  console.groupEnd();
-
-  return {
-
-    topCorrect,
-
-    sidesCorrect,
-
-    lowerLayersCorrect,
-
-    solvesCube
-
-  };
 
 }
 
@@ -2683,11 +2431,7 @@ export function openCubeViewer(algorithmCase) {
 
     if (title) {
 
-      title.textContent = isManualOLL57(item)
-
-        ? 'OLL 57 · Буква W'
-
-        : caseDisplayName(item);
+      title.textContent = caseDisplayName(item);
 
     }
 

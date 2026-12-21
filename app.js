@@ -5,9 +5,9 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221a';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221b';
 
-import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221a';
+import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221b';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +15,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221a')
+    viewerPromise = import('./cube-viewer.js?v=20261221b')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
@@ -96,6 +96,10 @@ function renderAlgorithms() {
   list.innerHTML = filtered.map(item => {
     const safeSequence = escapeHtml(item.algorithm);
     const safeTitle = escapeHtml(caseDisplayName(item));
+    // Номер и этап уже показаны в плашке «№ 57 · W Shapes», поэтому в заголовке
+    // оставляем только название случая — иначе длинные имена ломаются на три строки.
+    const headingPrefix = `${item.stage} ${item.caseId} · `;
+    const heading = safeTitle.startsWith(escapeHtml(headingPrefix)) ? safeTitle.slice(escapeHtml(headingPrefix).length) : safeTitle;
     const safeGroup = escapeHtml(item.group);
     const safeId = escapeHtml(item.caseId);
     const description = item.stage === 'F2L'
@@ -112,7 +116,7 @@ function renderAlgorithms() {
     const orientationPalette = item.stage === 'F2L' ? 'f2l' : 'standard';
     const orientationMarkup = orientationFaces.map(([face, label]) => `<span class="cube-orientation-face cube-orientation-face--${orientationPalette}-${face.toLowerCase()}"><b>${face}</b><span>${label}</span></span>`).join('');
     const sequenceMarkup = `<div class="algo-sequence" aria-label="Алгоритм: ${safeSequence}">${formatSequence(item.algorithm, item.stage)}</div>`;
-    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать алгоритм ${safeTitle}" title="Скопировать">⧉</button></div><div class="algo-content"><h3>${safeTitle}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${createCubeDiagram(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
+    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать алгоритм ${safeTitle}" title="Скопировать">⧉</button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${createCubeDiagram(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
   }).join('');
 }
 function selectStage(key) {

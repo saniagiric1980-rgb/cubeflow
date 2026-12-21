@@ -976,7 +976,7 @@ export const algorithms = [
   "caseId": "57",
   "title": "Буква W",
   "group": "W Shapes",
-  "algorithm": "R' U' R U' R' U R U l U' R' U",
+  "algorithm": "R U R' U' M' U R U' r'",
   "source": "https://online.fliphtml5.com/hsroh/luel/",
   "sourcePage": 15
 
