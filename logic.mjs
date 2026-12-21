@@ -508,7 +508,74 @@ function createF2LDiagram(item, faces) {
   return `<svg class="cube-diagram cube-diagram--f2l" viewBox="0 0 110 108" role="img" aria-label="3D-схема исходного состояния перед алгоритмом ${stage} ${title}; состояние построено обратным применением алгоритма к собранному кубу" xmlns="http://www.w3.org/2000/svg">${drawF2LFace(rightFace, faces.R, 'R', ctx)}${drawF2LFace(frontFace, faces.F, 'F', ctx)}${drawF2LFace(topFace, faces.U, 'U', ctx)}</svg>`;
 }
 
+// --- Схема креста ---
+// Крест читается сверху, как кубик в руках: белые рёбра обычно держат в верхнем
+// слое, поэтому поворачивать куб не нужно. Кроме ряда, примыкающего к верхней
+// грани, схема показывает и средний ряд боковых граней — иначе застрявшее между
+// слоями ребро на ней просто не видно.
+function crossStartFaces(item) {
+  return stateToFaces(applyAlgorithm(solvedCubeState(), invertAlgorithm(item.algorithm)));
+}
+
+function drawCrossSideRows(faces, { ox, oy, cell, bar, colorFor, muted }) {
+  const parts = [];
+  // Как и в схемах OLL/PLL: у граней B и R порядок колонок обратный, потому что
+  // мы смотрим на куб сверху, а фронт находится внизу картинки.
+  const columnOrder = { B: [2, 1, 0], F: [0, 1, 2], L: [0, 1, 2], R: [2, 1, 0] };
+  const gapFor = row => 2.5 + row * (bar + 1.5);
+  for (const row of [0, 1]) {
+    const offset = gapFor(row);
+    for (const face of ['B', 'F']) {
+      const y = face === 'B' ? oy - bar - offset : oy + cell * 3 + offset;
+      columnOrder[face].forEach((col, index) => {
+        const isEdgeSlot = index === 1;
+        const fill = isEdgeSlot ? colorFor(faces[face][row * 3 + col]) : muted;
+        if (fill) parts.push(`<rect x="${ox + index * cell + 2}" y="${y}" width="${cell - 4}" height="${bar}" rx="1.2" fill="${fill}"/>`);
+      });
+    }
+    for (const face of ['L', 'R']) {
+      const x = face === 'L' ? ox - bar - offset : ox + cell * 3 + offset;
+      columnOrder[face].forEach((col, index) => {
+        const isEdgeSlot = index === 1;
+        const fill = isEdgeSlot ? colorFor(faces[face][row * 3 + col]) : muted;
+        if (fill) parts.push(`<rect x="${x}" y="${oy + index * cell + 2}" width="${bar}" height="${cell - 4}" rx="1.2" fill="${fill}"/>`);
+      });
+    }
+  }
+  return parts;
+}
+
+export function createCrossDiagram(item) {
+  const faces = crossStartFaces(item);
+  const title = escapeAttr(item.title || 'Крест');
+  const cell = 26;
+  const ox = 13;
+  const oy = 13;
+  const bar = 5.5;
+  const pad = bar * 2 + 6;
+  const background = '#191327';
+  const border = '#4b3f66';
+  const empty = '#241d3a';
+  const parts = [`<rect x="${1 - pad}" y="${1 - pad}" width="${102 + pad * 2}" height="${102 + pad * 2}" rx="7" fill="${background}" stroke="${border}" stroke-width="1"/>`];
+  // Для креста важны только центр и рёбра: углы верхней грани приглушаем, иначе
+  // схема читается как «сверху всё белое» и непонятно, что вообще собирать.
+  const cornerCells = new Set([0, 2, 6, 8]);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const index = row * 3 + col;
+      const fill = cornerCells.has(index) ? empty : (CUBE_COLORS[faces.U[index]] ?? empty);
+      parts.push(`<rect x="${ox + col * cell}" y="${oy + row * cell}" width="${cell}" height="${cell}" fill="${fill}" stroke="${border}" stroke-width="1.2"/>`);
+    }
+  }
+  parts.push(...drawCrossSideRows(faces, { ox, oy, cell, bar, muted: empty, colorFor: color => CUBE_COLORS[color] ?? null }));
+  const box = 104 + pad * 2;
+  return `<svg class="cube-diagram cube-diagram--2d cube-diagram--cross" viewBox="${-pad} ${-pad} ${box} ${box}" role="img" aria-label="Схема креста ${title}: вид сверху; белые клетки — рёбра, которые уже на месте, цветные показывают, куда нужно поставить ребро" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
 export function createCubeDiagram(item) {
+  if (item.stage === 'CROSS') {
+    return createCrossDiagram(item);
+  }
   if (item.stage === 'PLL') {
     return createTopDown2DDiagram(item, getBestPllFaces(item.algorithm));
   }

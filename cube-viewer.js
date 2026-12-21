@@ -20,7 +20,7 @@ import {
   shouldAnimateCubelet,
   solvedCubeState,
   stateToFaces
-} from './logic.mjs?v=20261221h';
+} from './logic.mjs?v=20261221j';
 
 
 // ============================================================
@@ -270,6 +270,20 @@ function isManualOLL57(algorithmCase) {
 
 }
 
+
+// Склонение слова «ход» для подзаголовка: «1 ход», «3 хода», «5 ходов».
+function movesWord(count) {
+  const lastTwo = count % 100;
+
+  const last = count % 10;
+
+  if (last === 1 && lastTwo !== 11) return 'ход';
+
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'хода';
+
+  return 'ходов';
+
+}
 
 function getViewerAlgorithm(algorithmCase) {
 
@@ -2691,7 +2705,7 @@ export function openCubeViewer(algorithmCase) {
 
       subtitle.textContent =
 
-        `№ ${item.caseId} · ${tokens.length} ходов`;
+        `№ ${item.caseId} · ${tokens.length} ${movesWord(tokens.length)}`;
 
     }
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { algorithms } from '../data/cfop-algorithms.mjs';
+import { crossCases } from '../data/cross-cases.mjs';
 import {
   applyAlgorithm,
   caseDisplayName,
@@ -14,7 +15,8 @@ import {
   parseAlgorithm,
   randomScramble,
   shouldAnimateCubelet,
-  solvedCubeState
+  solvedCubeState,
+  stateToFaces
 } from '../logic.mjs';
 
 test('formatTime displays hundredths and switches to minute notation', () => {
@@ -83,6 +85,31 @@ test('catalog contains every standard CFOP case with unique identifiers', () => 
     const ids = algorithms.filter(item => item.stage === stage).map(item => Number(item.caseId));
     assert.deepEqual(ids.sort((a, b) => a - b), Array.from({ length: expected }, (_, i) => i + 1));
   }
+});
+
+test('каждая позиция креста решается своим алгоритмом', () => {
+  const crossSolved = faces =>
+    faces.D[1] === 'D' && faces.F[7] === 'F' &&
+    faces.D[3] === 'D' && faces.L[7] === 'L' &&
+    faces.D[5] === 'D' && faces.R[7] === 'R' &&
+    faces.D[7] === 'D' && faces.B[7] === 'B';
+  assert.equal(crossCases.length, 6);
+  for (const item of crossCases) {
+    const start = cubeFacesForAlgorithm(item.algorithm, { inverse: true, normalize: false });
+    assert.equal(crossSolved(start), false, `${item.id}: крест должен быть не собран в исходной позиции`);
+    const end = stateToFaces(applyAlgorithm(solvedCubeState(), `${invertAlgorithm(item.algorithm)} ${item.algorithm}`));
+    assert.equal(crossSolved(end), true, `${item.id}: решение не собирает крест`);
+  }
+});
+
+test('схема креста рисуется отдельным типом и не путается с каталогом CFOP', () => {
+  for (const item of crossCases) {
+    const svg = createCubeDiagram(item);
+    assert.match(svg, /cube-diagram--cross/, `${item.id}: схема должна быть типа cross`);
+    const cells = svg.match(/<rect[^>]*width="26"/g) ?? [];
+    assert.equal(cells.length, 9, `${item.id}: у верхней грани должно быть 9 клеток`);
+  }
+  assert.equal(algorithms.some(item => item.stage === 'CROSS'), false, 'крест не должен попадать в каталог из 119 случаев');
 });
 
 test('all catalog entries have a distinct human-readable case name', () => {

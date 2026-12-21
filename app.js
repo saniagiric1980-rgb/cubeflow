@@ -5,9 +5,11 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221h';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221j';
 
-import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221h';
+import { crossCases } from './data/cross-cases.mjs?v=20261221j';
+
+import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221j';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +17,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221h')
+    viewerPromise = import('./cube-viewer.js?v=20261221j')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
@@ -56,6 +58,9 @@ const STORAGE_KEY = 'cubeflow-attempts-v1';
 const MIN_SOLVE_MS = 300;
 // Схемы зависят только от самого случая, поэтому считаем их один раз:
 // иначе каждый символ в поиске заново строил бы до 119 SVG и симуляций куба.
+// Крест живёт отдельно от каталога CFOP, но просмотрщик и кэш схем у них общие.
+const allCases = [...algorithms, ...crossCases];
+const findCase = id => allCases.find(item => item.id === id);
 const diagramCache = new Map();
 function diagramFor(item) {
   let svg = diagramCache.get(item.id);
@@ -149,6 +154,14 @@ function renderAlgorithms() {
     return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать формулу ${safeTitle}" title="Скопировать формулу в буфер обмена"><span class="algo-copy-icon" data-copy-icon aria-hidden="true">⧉</span><span>Скопировать<span class="algo-copy-extra"> формулу</span></span></button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${diagramFor(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
   }).join('');
 }
+function renderCrossCases() {
+  const grid = $('#cross-grid');
+  if (!grid) return;
+  grid.innerHTML = crossCases.map(item => {
+    const title = escapeHtml(item.title);
+    return `<article class="cross-case" id="case-${item.id}"><div>${diagramFor(item)}</div><div><h4>${title}</h4><p>${escapeHtml(item.hint)}</p><div class="cross-case-foot"><div class="algo-sequence" aria-label="Решение: ${escapeHtml(item.algorithm)}">${formatSequence(item.algorithm, item.stage)}</div><button class="cube-interact-button" type="button" data-open-cube="${escapeHtml(item.id)}" aria-label="Открыть 3D-куб: ${title}" title="Вращать куб и проиграть решение"><span aria-hidden="true">↻</span> 3D</button></div></div></article>`;
+  }).join('');
+}
 function selectStage(key) {
   const stage = stages[key];
   if (!stage) return;
@@ -168,6 +181,8 @@ function selectStage(key) {
   $('#stage-detail').dataset.watermark = stage.label;
   const activeTab = $(`.stage-tab[data-stage="${key}"]`);
   if (activeTab?.id) $('#stage-detail').setAttribute('aria-labelledby', activeTab.id);
+  const crossBlock = $('#cross-block');
+  if (crossBlock) crossBlock.hidden = key !== 'cross';
   // Раньше ссылка всегда вела в F2L: со вкладки OLL открывался чужой список.
   const algoLink = $('#stage-alg-link');
   if (algoLink) {
@@ -490,12 +505,18 @@ $('#algorithm-list').addEventListener('click', event => {
   }
   const viewerButton = event.target.closest('[data-open-cube]');
   if (viewerButton) {
-    const item = algorithms.find(algorithmCase => algorithmCase.id === viewerButton.dataset.openCube);
+    const item = findCase(viewerButton.dataset.openCube);
     if (item) openCube(item);
     return;
   }
   const button = event.target.closest('[data-copy]');
   if (button) copyText(button.dataset.copy, button);
+});
+$('#cross-grid').addEventListener('click', event => {
+  const button = event.target.closest('[data-open-cube]');
+  if (!button) return;
+  const item = findCase(button.dataset.openCube);
+  if (item) openCube(item);
 });
 $$('.stage-tab').forEach((tab, index, tabs) => {
   tab.addEventListener('click', () => selectStage(tab.dataset.stage));
@@ -582,6 +603,7 @@ updateAlgorithmCounts();
 // Каталог рисуется только при первом переходе на свою страницу: на главной и в
 // таймере 41 (а с фильтром «все» — 119) карточек со схемами не нужны, а именно
 // они были самой дорогой частью первого рендера.
+renderCrossCases();
 renderStats();
 setScramble();
 selectStage('cross');
