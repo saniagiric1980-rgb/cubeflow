@@ -20,7 +20,7 @@ import {
   shouldAnimateCubelet,
   solvedCubeState,
   stateToFaces
-} from './logic.mjs?v=20261221a';
+} from './logic.mjs?v=20261221e';
 
 
 // ============================================================
@@ -2489,8 +2489,6 @@ function initializeViewer() {
 
     alpha: true,
 
-    preserveDrawingBuffer: true,
-
     powerPreference: 'high-performance'
 
   });
@@ -2752,11 +2750,18 @@ export function openCubeViewer(algorithmCase) {
 
     }
 
-    if (dialog && !dialog.open) {
+    // Браузер без <dialog> или сломанный WebGL: показывать модальное окно
 
-      dialog.showModal();
+    // нечем, поэтому просто выходим — падать внутри catch нельзя.
+    try {
 
-    }
+      if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
+
+        dialog.showModal();
+
+      }
+
+    } catch {}
 
   }
 

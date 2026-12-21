@@ -5,9 +5,9 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221d';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221e';
 
-import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221d';
+import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221e';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +15,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221d')
+    viewerPromise = import('./cube-viewer.js?v=20261221e')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
@@ -29,12 +29,33 @@ function warmUpViewer() { loadViewer(); }
 async function openCube(item) {
   const module = viewerModule || await loadViewer();
   if (!module?.openCubeViewer) { showToast('3D-просмотр сейчас недоступен'); return; }
-  module.openCubeViewer(item);
+  // Просмотрщик — самая хрупкая часть (WebGL, <dialog>, three.js), поэтому
+  // сбой открытия должен показывать сообщение, а не оставлять пустой экран.
+  try {
+    module.openCubeViewer(item);
+  } catch (error) {
+    console.error('CubeFlow — ошибка 3D-просмотра:', error);
+    showToast('3D-просмотр сейчас недоступен');
+  }
 }
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const STORAGE_KEY = 'cubeflow-attempts-v1';
+// Сборка короче 0.3 с — почти наверняка случайное второе нажатие, а не солв:
+// такую попытку не пишем в историю, иначе она навсегда становится «лучшим временем».
+const MIN_SOLVE_MS = 300;
+// Схемы зависят только от самого случая, поэтому считаем их один раз:
+// иначе каждый символ в поиске заново строил бы до 119 SVG и симуляций куба.
+const diagramCache = new Map();
+function diagramFor(item) {
+  let svg = diagramCache.get(item.id);
+  if (svg === undefined) {
+    try { svg = createCubeDiagram(item); } catch { svg = ''; }
+    diagramCache.set(item.id, svg);
+  }
+  return svg;
+}
 let activeFilter = 'F2L';
 let attempts = loadAttempts();
 let timerState = 'idle';
@@ -116,7 +137,7 @@ function renderAlgorithms() {
     const orientationPalette = item.stage === 'F2L' ? 'f2l' : 'standard';
     const orientationMarkup = orientationFaces.map(([face, label]) => `<span class="cube-orientation-face cube-orientation-face--${orientationPalette}-${face.toLowerCase()}"><b>${face}</b><span>${label}</span></span>`).join('');
     const sequenceMarkup = `<div class="algo-sequence" aria-label="Алгоритм: ${safeSequence}">${formatSequence(item.algorithm, item.stage)}</div>`;
-    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать алгоритм ${safeTitle}" title="Скопировать">⧉</button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${createCubeDiagram(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
+    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать алгоритм ${safeTitle}" title="Скопировать">⧉</button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${diagramFor(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
   }).join('');
 }
 function selectStage(key) {
@@ -231,6 +252,12 @@ function stopTimer() {
   cancelAnimationFrame(rafId);
   elapsed = performance.now() - startedAt;
   const solveTime = elapsed;
+  if (solveTime < MIN_SOLVE_MS) {
+    resetTimer();
+    refreshScramble();
+    showToast('Слишком быстро — попытка не записана');
+    return;
+  }
   $('#clock').textContent = formatTime(solveTime);
   const result = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, time: solveTime, scramble: $('#scramble-text').textContent, date: new Date().toISOString() };
   attempts.unshift(result);
@@ -279,6 +306,12 @@ function renderStats() {
   // и подсказку, сколько попыток не хватает.
   const ao5 = averageOfFive(attempts.slice(0, AO5_SIZE).map(item => item.time));
   $('#avg-time').textContent = ao5 === null ? '—' : formatTime(ao5);
+  const bestAo5 = bestAverageOf(attempts.map(item => item.time));
+  const bestAo5Node = $('#best-ao5');
+  if (bestAo5Node) {
+    bestAo5Node.textContent = bestAo5 === null ? '—' : formatTime(bestAo5);
+    bestAo5Node.classList.toggle('is-record', bestAo5 !== null && ao5 !== null && Math.abs(ao5 - bestAo5) < 0.005);
+  }
   const hint = $('#avg-hint');
   if (hint) {
     const missing = Math.max(0, AO5_SIZE - attempts.length);
@@ -345,11 +378,20 @@ async function copyText(text, button) {
   }
 }
 
-$('#algorithm-search').addEventListener('input', renderAlgorithms);
+let searchTimeout = 0;
+$('#algorithm-search').addEventListener('input', () => {
+  // 120 мс — короткая пауза, чтобы перерисовка 119 карточек не шла на каждый символ.
+  clearTimeout(searchTimeout);
+  searchTimeout = window.setTimeout(renderAlgorithms, 120);
+});
 $('#algorithm-search').addEventListener('keydown', event => { if (event.key === 'Escape') { event.currentTarget.value = ''; renderAlgorithms(); } });
 window.addEventListener('hashchange', navigatePage);
+const isAlgorithmsPage = () => ['f2l', 'oll', 'pll', 'all'].includes(document.body.dataset.page);
+const viewerIsOpen = () => Boolean($('#cube-viewer')?.open);
+const isTypingTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable="true"]'));
 document.addEventListener('keydown', event => {
-  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (isTypingTarget(event.target) || !isAlgorithmsPage() || viewerIsOpen()) return;
   event.preventDefault();
   $('#algorithm-search').focus();
 });
@@ -390,9 +432,12 @@ $('#timer-button').addEventListener('click', () => timerState === 'running' ? st
 // Пробел — горячая клавиша только страницы тренировки: на главной и в каталоге
 // он не должен запускать невидимый таймер и не должен блокировать прокрутку.
 const isTimerPage = () => document.body.dataset.page === 'timer';
+// Пробел — горячая клавиша таймера, но у кнопок, ссылок и полей он остаётся
+// родным: иначе элемент управления нельзя было бы активировать с клавиатуры.
+const SPACE_PASSTHROUGH = 'input, textarea, select, button, a, summary, [role="button"], [contenteditable="true"]';
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space' || event.repeat || !isTimerPage()) return;
-  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.target.closest?.(SPACE_PASSTHROUGH) || viewerIsOpen()) return;
   event.preventDefault();
   if (timerState === 'running') stopTimer();
   else beginSpaceHold();
@@ -430,7 +475,9 @@ $('#clear-history').addEventListener('click', () => {
 const date = new Intl.DateTimeFormat('ru', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()).replace('.', '').toUpperCase();
 $('#session-date').textContent = date;
 updateAlgorithmCounts();
-renderAlgorithms();
+// Каталог рисуется только при первом переходе на свою страницу: на главной и в
+// таймере 41 (а с фильтром «все» — 119) карточек со схемами не нужны, а именно
+// они были самой дорогой частью первого рендера.
 renderStats();
 setScramble();
 selectStage('cross');

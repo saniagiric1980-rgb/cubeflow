@@ -11,9 +11,16 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3">
   <meta property="og:description" content="Изучай сборку кубика Рубика 3×3 по CFOP: полный каталог F2L, OLL и PLL с наглядными схемами и онлайн-таймером.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://cubeflow-lake.vercel.app/">
+  <meta property="og:image" content="https://cubeflow-lake.vercel.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CubeFlow — каталог CFOP и таймер спидкубера 3×3">
+  <link rel="canonical" href="https://cubeflow-lake.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3">
   <meta name="twitter:description" content="Полный каталог алгоритмов CFOP и онлайн-таймер для спидкубинга 3×3.">
+  <meta name="twitter:image" content="https://cubeflow-lake.vercel.app/assets/og-cover.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -28,11 +35,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261221d">
+  <link rel="stylesheet" href="./styles.css?v=20261221e">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
   <div class="site-noise" aria-hidden="true"></div>
+  <noscript><p class="noscript-note">Каталог алгоритмов, 3D-схемы и таймер работают на JavaScript. Включи его в настройках браузера — и страница оживёт.</p></noscript>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="CubeFlow — главная">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -62,7 +72,7 @@
         <div class="hero-proof"><div class="proof-cubes" aria-hidden="true"><i>✳</i><i>✳</i><i>✳</i></div><span><strong>4 этапа</strong> от креста до PLL</span><span class="proof-divider"></span><span>Собирай свою скорость</span></div>
       </div>
 
-      <div class="hero-art" aria-label="Графическая иллюстрация цветного кубика 3×3">
+      <div class="hero-art" role="img" aria-label="Графическая иллюстрация цветного кубика 3×3">
         <div class="art-caption"><span>FIG. 001 / CUBE IN MOTION</span><span class="caption-cross">＋</span></div>
         <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
         <div class="cube-wrap" aria-hidden="true">
@@ -74,7 +84,7 @@
         </div>
         <div class="art-coordinate coord-a">R U R′ U′</div><div class="art-coordinate coord-b">F2L // 02</div>
         <div class="art-stamp"><span>TURN</span><b>∞</b><span>REPEAT</span></div>
-        <div class="art-bottom"><span><i class="live-dot"></i> MADE FOR PRACTICE</span><span>45° 09′ 08″ N</span></div>
+        <div class="art-bottom"><span><i class="live-dot"></i> MADE FOR PRACTICE</span><span>CUBEFLOW / 3×3</span></div>
       </div>
       <div class="hero-bottom-note"><span>01 / 03</span><span class="note-rule"></span><span>THE SPEEDCUBING WORKSPACE</span><span class="scroll-cue">SCROLL TO EXPLORE ↓</span></div>
     </section>
@@ -158,6 +168,7 @@
             <div class="stats-title"><span>ТВОИ ПОКАЗАТЕЛИ</span><span class="stats-spark">↗</span></div>
             <div class="stat-row"><span>Сборок в сессии</span><strong id="attempt-count">0</strong></div>
             <div class="stat-row"><span>Лучшее время</span><strong id="best-time">—</strong></div>
+            <div class="stat-row"><span>Лучшее Ao5<small class="stat-hint">за всю историю</small></span><strong id="best-ao5">—</strong></div>
             <div class="stat-row"><span>Среднее Ao5<small class="stat-hint" id="avg-hint">до Ao5 ещё 5 сборок</small></span><strong id="avg-time">—</strong></div>
             <div class="stats-chart" aria-label="Последние времена сборок"><div class="chart-gridlines"><i></i><i></i><i></i></div><div class="chart-bars" id="chart-bars"></div></div>
             <div class="chart-caption"><span>ПОСЛЕДНИЕ ПОПЫТКИ</span><span id="chart-range">—</span></div>
@@ -168,7 +179,8 @@
           <div class="history-heading"><div><span class="history-index">REC / 01</span><h3>История попыток</h3></div><button id="clear-history" class="clear-history" type="button">Очистить историю <span>↗</span></button></div>
           <div class="history-list" id="history-list"><div class="history-empty"><span class="empty-cube">▦</span><span>Твои солвы появятся здесь после первой сборки.</span><span class="empty-arrow">↑</span></div></div>
         </div>
-        <div class="timer-photo" role="img" aria-label="Кубик 3×3 и таймер на тренировочном столе">
+        <div class="timer-photo">
+          <img class="photo-img" src="./assets/cubeflow-training.webp" alt="Кубик 3×3 и таймер на тренировочном столе" width="1536" height="1024" loading="lazy" decoding="async">
           <div class="photo-overlay"></div>
           <div class="photo-label"><span class="photo-label-index">FIELD NOTES // 001</span><span>ОТ ПЕРВОГО ПОВОРОТА<br>ДО ЛИЧНОГО РЕКОРДА</span></div>
           <span class="photo-side-mark">KEEP<br>TURNING</span>
@@ -198,6 +210,6 @@
       <p class="cube-viewer-hint">Потяни куб, чтобы повернуть его. Формула проигрывается ход за ходом.</p>
     </section>
   </dialog>
-  <script type="module" src="./app.js?v=20261221d"></script>
+  <script type="module" src="./app.js?v=20261221e"></script>
 </body>
 </html>

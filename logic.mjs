@@ -554,6 +554,25 @@ export function averageOfFive(values) {
   return counted.reduce((sum, value) => sum + value, 0) / counted.length;
 }
 
+// Лучшее Ao5 за всю историю: минимальное «усечённое» среднее по скользящему
+// окну из пяти подряд идущих сборок (values[0] — самая свежая). Нужно, чтобы
+// в статистике был показатель, не зависящий от того, сколько сборок сделано
+// после рекорда.
+export function bestAverageOf(values, size = AO5_SIZE) {
+  const times = Array.isArray(values)
+    ? values.filter(value => Number.isFinite(value) && value > 0)
+    : [];
+  if (size < 3 || times.length < size) return null;
+  let best = Infinity;
+  for (let start = 0; start + size <= times.length; start++) {
+    const group = times.slice(start, start + size).sort((a, b) => a - b);
+    const trimmed = group.slice(1, -1);
+    const mean = trimmed.reduce((sum, value) => sum + value, 0) / trimmed.length;
+    if (mean < best) best = mean;
+  }
+  return Number.isFinite(best) ? best : null;
+}
+
 export function randomScramble(random = Math.random) {
   const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
   const suffixes = ['', "'", '2'];

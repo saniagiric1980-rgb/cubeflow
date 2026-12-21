@@ -7,6 +7,7 @@ import {
   createCubeDiagram,
   cubeFacesForAlgorithm,
   averageOfFive,
+  bestAverageOf,
   formatTime,
   invertAlgorithm,
   moveParameters,
@@ -35,6 +36,20 @@ test('averageOfFive exists only from five solves and drops one high and one low'
   // Некорректные значения отбрасываются и не подменяют Ao5.
   assert.equal(averageOfFive([10000, 11000, 12000, 13000, NaN]), null);
   assert.equal(averageOfFive('nope'), null);
+});
+
+test('bestAverageOf берёт лучшую усечённую пятёрку из всей истории', () => {
+  // Меньше пяти сборок — показателя нет.
+  assert.equal(bestAverageOf([9000, 8000, 7000, 6000]), null);
+  // Пять равных времён дают то же значение.
+  assert.equal(bestAverageOf([5000, 5000, 5000, 5000, 5000]), 5000);
+  // Отбрасываются одна лучшая и одна худшая сборка, остальные три усредняются.
+  assert.equal(bestAverageOf([9000, 1000, 1000, 1000, 9000]), (1000 + 1000 + 9000) / 3);
+  // Лучший результат выбирается по скользящему окну, а не по первым пяти.
+  const history = [20000, 20000, 20000, 20000, 20000, 4000, 4000, 4000, 4000, 4000];
+  assert.equal(bestAverageOf(history), 4000);
+  // Некорректные значения игнорируются.
+  assert.equal(bestAverageOf([5000, null, 5000, 5000, 5000, 5000]), 5000);
 });
 
 test('randomScramble creates 20 legal-looking turns and never repeats a face consecutively', () => {
