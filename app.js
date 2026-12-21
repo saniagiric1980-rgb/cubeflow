@@ -5,9 +5,9 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221g';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221h';
 
-import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221g';
+import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221h';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +15,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221g')
+    viewerPromise = import('./cube-viewer.js?v=20261221h')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
@@ -146,7 +146,7 @@ function renderAlgorithms() {
     const orientationPalette = item.stage === 'F2L' ? 'f2l' : 'standard';
     const orientationMarkup = orientationFaces.map(([face, label]) => `<span class="cube-orientation-face cube-orientation-face--${orientationPalette}-${face.toLowerCase()}"><b>${face}</b><span>${label}</span></span>`).join('');
     const sequenceMarkup = `<div class="algo-sequence" aria-label="Алгоритм: ${safeSequence}">${formatSequence(item.algorithm, item.stage)}</div>`;
-    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать алгоритм ${safeTitle}" title="Скопировать">⧉</button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${diagramFor(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
+    return `<article class="algorithm-card${f2lClass}" id="case-${item.id}"><div class="algo-top"><span class="algo-tag tag-${item.stage}">${item.stage}</span><span class="algo-case">№ ${safeId} · ${safeGroup}</span><button class="algo-copy" type="button" data-copy="${safeSequence}" aria-label="Скопировать формулу ${safeTitle}" title="Скопировать формулу в буфер обмена"><span class="algo-copy-icon" data-copy-icon aria-hidden="true">⧉</span><span>Скопировать<span class="algo-copy-extra"> формулу</span></span></button></div><div class="algo-content"><h3>${heading}</h3>${sequenceMarkup}<p class="algo-description">${description}</p></div><div class="algo-cube-wrap">${diagramFor(item)}<span>ДО АЛГОРИТМА</span>${cubeControl}</div><div class="cube-orientation" aria-label="Ориентация кубика">${orientationMarkup}</div></article>`;
   }).join('');
 }
 function selectStage(key) {
@@ -428,7 +428,7 @@ function copyWithFallback(text) {
     return ok !== false;
   } catch { return false; }
 }
-async function copyText(text, button, message = 'Алгоритм скопирован') {
+async function copyText(text, button, message = 'Формула скопирована') {
   let copied = false;
   try {
     await navigator.clipboard.writeText(text);
@@ -442,10 +442,18 @@ async function copyText(text, button, message = 'Алгоритм скопиро
   }
   showToast(message);
   if (!button) return;
-  const previous = button.textContent;
+  // У подписанной кнопки меняем только иконку: текст «Скопировать формулу»
+  // остаётся на месте, иначе кнопка дёргается по ширине.
+  const icon = button.querySelector('[data-copy-icon]');
+  const previous = icon ? icon.textContent : button.textContent;
   button.classList.add('copied');
-  button.textContent = '✓';
-  setTimeout(() => { button.classList.remove('copied'); button.textContent = previous === '✓' ? '⧉' : previous; }, 1100);
+  if (icon) icon.textContent = '✓';
+  else button.textContent = '✓';
+  setTimeout(() => {
+    button.classList.remove('copied');
+    if (icon) icon.textContent = previous;
+    else button.textContent = previous === '✓' ? '⧉' : previous;
+  }, 1100);
 }
 
 let searchTimeout = 0;
