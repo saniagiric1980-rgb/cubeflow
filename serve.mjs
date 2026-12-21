@@ -4,7 +4,7 @@
 //    с новым logic.mjs (иначе модульный граф падает и страница «не работает»);
 //  * корректные MIME-типы для .mjs/.webp/.svg — браузер не блокирует ES-модули;
 //  * аккуратный 404 и защита от выхода за пределы каталога.
-import { createReadStream, promises as fs } from 'node:fs';
+import { createReadStream, existsSync, promises as fs } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -90,6 +90,19 @@ async function handleRequest(request, response) {
   try {
     stats = await fs.stat(filePath);
   } catch {
+    // Отдаём оформленную 404-страницу, если она есть: локальный предпросмотр
+    // должен вести себя как хостинг, а не показывать голый текст.
+    const fallback = join(ROOT, '404.html');
+    if (existsSync(fallback)) {
+      response.writeHead(404, {
+        'Content-Type': MIME['.html'],
+        'Cache-Control': 'no-store, must-revalidate',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      createReadStream(fallback).pipe(response);
+      console.log(`${log(request)} ${request.method} ${pathname} → 404 (404.html)`);
+      return;
+    }
     send(response, 404, `Не найдено: ${pathname}`);
     console.log(`${log(request)} ${request.method} ${pathname} → 404`);
     return;

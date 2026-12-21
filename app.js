@@ -5,9 +5,9 @@ const stages = {
   pll: { index: '04', label: 'PLL', name: 'Перестановка последнего слоя', description: 'Когда верх уже собран по цвету, перемести углы и рёбра на нужные места. Это финальный этап CFOP — куб полностью решён.', tip: 'Двухэтапный PLL требует 2 алгоритма для углов и 4 для рёбер. Следи за блоками цветов по бокам.', moves: 'ЦЕЛЬ · ПОЛНОСТЬЮ СОБРАННЫЙ КУБ', progress: 100, symbol: '✦' }
 };
 
-import { algorithms } from './data/cfop-algorithms.mjs?v=20261221e';
+import { algorithms } from './data/cfop-algorithms.mjs?v=20261221g';
 
-import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221e';
+import { AO5_SIZE, averageOfFive, bestAverageOf, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs?v=20261221g';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -15,7 +15,7 @@ let viewerModule = null;
 let viewerPromise = null;
 function loadViewer() {
   if (!viewerPromise) {
-    viewerPromise = import('./cube-viewer.js?v=20261221e')
+    viewerPromise = import('./cube-viewer.js?v=20261221g')
       .then(module => { viewerModule = module; return module; })
       .catch(error => {
         console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
@@ -26,6 +26,7 @@ function loadViewer() {
   return viewerPromise;
 }
 function warmUpViewer() { loadViewer(); }
+let hashBeforeViewer = '';
 async function openCube(item) {
   const module = viewerModule || await loadViewer();
   if (!module?.openCubeViewer) { showToast('3D-просмотр сейчас недоступен'); return; }
@@ -36,6 +37,14 @@ async function openCube(item) {
   } catch (error) {
     console.error('CubeFlow — ошибка 3D-просмотра:', error);
     showToast('3D-просмотр сейчас недоступен');
+    return;
+  }
+  // Адрес показывает открытый случай: его можно скопировать из строки браузера
+  // и переслать — ссылка откроет каталог на нужной карточке. replaceState, чтобы
+  // «Назад» не возвращал к тому же экрану дважды.
+  if (window.location.hash !== `#case-${item.id.toLowerCase()}`) {
+    hashBeforeViewer = window.location.hash;
+    try { history.replaceState(null, '', `#case-${item.id.toLowerCase()}`); } catch {}
   }
 }
 
@@ -111,7 +120,7 @@ function renderAlgorithms() {
   $('#f2l-sheet-note').hidden = activeFilter !== 'F2L';
   const list = $('#algorithm-list');
   if (!filtered.length) {
-    list.innerHTML = '<div class="algorithm-empty">По этому запросу алгоритмов не найдено. Попробуй изменить фильтр или поисковую фразу.</div>';
+    list.innerHTML = '<div class="algorithm-empty"><p>По этому запросу ничего не нашлось. Попробуй другой номер, название или фрагмент записи ходов.</p><button class="button-reset" type="button" data-reset-search>Сбросить поиск и фильтр</button></div>';
     return;
   }
   list.innerHTML = filtered.map(item => {
@@ -159,6 +168,15 @@ function selectStage(key) {
   $('#stage-detail').dataset.watermark = stage.label;
   const activeTab = $(`.stage-tab[data-stage="${key}"]`);
   if (activeTab?.id) $('#stage-detail').setAttribute('aria-labelledby', activeTab.id);
+  // Раньше ссылка всегда вела в F2L: со вкладки OLL открывался чужой список.
+  const algoLink = $('#stage-alg-link');
+  if (algoLink) {
+    const route = key === 'cross' ? 'all' : key;
+    algoLink.setAttribute('href', `#${route}`);
+    if (algoLink.firstChild) {
+      algoLink.firstChild.textContent = route === 'all' ? 'Ко всем алгоритмам ' : `К алгоритмам ${stage.label} `;
+    }
+  }
 }
 function selectAlgorithmFilter(filter) {
   activeFilter = filter;
@@ -169,16 +187,44 @@ function selectAlgorithmFilter(filter) {
   });
   renderAlgorithms();
 }
+// Ссылка на конкретный случай (#case-oll-57) открывает каталог с нужным
+// фильтром, прокручивает к карточке и подсвечивает её — так случаем можно
+// поделиться, не объясняя словами, где он лежит.
+function caseFromHash(requested) {
+  const match = /^case-([a-z]+)-(.+)$/.exec(requested);
+  if (!match) return null;
+  const wanted = `${match[1]}-${match[2]}`;
+  return algorithms.find(item => item.id.toLowerCase() === wanted) ?? null;
+}
+let flashTimeout = 0;
+function revealCase(item) {
+  const card = document.getElementById(`case-${item.id}`);
+  if (!card) return;
+  card.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  card.classList.remove('is-flash');
+  void card.offsetWidth;
+  card.classList.add('is-flash');
+  clearTimeout(flashTimeout);
+  flashTimeout = window.setTimeout(() => card.classList.remove('is-flash'), 2100);
+}
 function navigatePage() {
   const requested = window.location.hash.slice(1).toLowerCase() || 'home';
   const aliases = { top: 'home', method: 'home', algorithms: 'f2l' };
-  const candidate = aliases[requested] || requested;
+  const caseItem = caseFromHash(requested);
+  const candidate = caseItem ? caseItem.stage.toLowerCase() : aliases[requested] || requested;
   const page = ['home', 'f2l', 'oll', 'pll', 'all', 'timer'].includes(candidate) ? candidate : 'home';
   const view = page === 'home' || page === 'timer' ? page : 'algorithms';
   $$('[data-page-view]').forEach(panel => { panel.hidden = panel.dataset.pageView !== view; });
   document.body.dataset.page = page;
 
   const filter = page === 'all' ? 'all' : ['f2l', 'oll', 'pll'].includes(page) ? page.toUpperCase() : null;
+  // Переход по прямой ссылке на случай должен показать именно его, поэтому
+  // активный поисковый запрос сбрасываем — иначе карточка осталась бы скрытой.
+  const searchField = $('#algorithm-search');
+  if (caseItem && searchField?.value) {
+    searchField.value = '';
+    clearTimeout(searchTimeout);
+  }
   if (filter) selectAlgorithmFilter(filter);
   $$('.main-nav a').forEach(link => {
     if (link.dataset.pageLink === page) link.setAttribute('aria-current', 'page');
@@ -186,8 +232,9 @@ function navigatePage() {
   });
 
   const titles = { home: 'CubeFlow — CFOP и тренажёр спидкубера', f2l: 'F2L — 41 случай | CubeFlow', oll: 'OLL — 57 случаев | CubeFlow', pll: 'PLL — 21 случай | CubeFlow', all: 'Алгоритмы CFOP | CubeFlow', timer: 'Таймер спидкубера | CubeFlow' };
-  document.title = titles[page];
-  if (requested === 'method') requestAnimationFrame(() => $('#method').scrollIntoView());
+  document.title = caseItem ? `${caseDisplayName(caseItem)} | CubeFlow` : titles[page];
+  if (requested === 'method') requestAnimationFrame(() => $('#method')?.scrollIntoView?.());
+  else if (caseItem) requestAnimationFrame(() => revealCase(caseItem));
   else window.scrollTo(0, 0);
 }
 function resetTimer() {
@@ -321,18 +368,25 @@ function renderStats() {
   renderHistory();
   renderChart();
 }
+// Сначала показываем 10 последних попыток, дальше — по кнопке: в хранилище
+// лежит до 100 записей, и раньше остальные были недоступны вообще.
+let historyLimit = 10;
+const HISTORY_STEP = 20;
 function renderHistory() {
   const list = $('#history-list');
   if (!attempts.length) {
+    historyLimit = 10;
     list.innerHTML = '<div class="history-empty"><span class="empty-cube">▦</span><span>Твои солвы появятся здесь после первой сборки.</span><span class="empty-arrow">↑</span></div>';
     return;
   }
-  list.innerHTML = attempts.slice(0, 10).map((item, index) => {
+  if (historyLimit > attempts.length) historyLimit = attempts.length;
+  const hidden = attempts.length - Math.min(historyLimit, attempts.length);
+  list.innerHTML = attempts.slice(0, historyLimit).map((item, index) => {
     const safeScramble = item.scramble.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const date = new Date(item.date);
     const dateLabel = Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('ru', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date).replace(',', '');
     return `<div class="history-row"><span class="history-number">${String(attempts.length - index).padStart(2, '0')}</span><strong class="history-time">${formatTime(item.time)}</strong><span class="history-scramble" title="${safeScramble}">${safeScramble}</span><span class="history-date">${dateLabel}</span><button class="history-remove" type="button" data-remove="${item.id}" aria-label="Удалить попытку ${formatTime(item.time)}">×</button></div>`;
-  }).join('');
+  }).join('') + (hidden > 0 ? `<button class="history-more" type="button" data-history-more>ПОКАЗАТЬ ЕЩЁ ${hidden}</button>` : '');
 }
 function renderChart() {
   const barBox = $('#chart-bars');
@@ -358,24 +412,40 @@ function showToast(message) {
   clearTimeout(toastTimeout);
   toastTimeout = window.setTimeout(() => toast.classList.remove('show'), 1900);
 }
-async function copyText(text, button) {
+// Копирование без Clipboard API (http, старые браузеры, запрет политики).
+function copyWithFallback(text) {
   try {
-    await navigator.clipboard.writeText(text);
-    button.classList.add('copied');
-    button.textContent = '✓';
-    showToast('Алгоритм скопирован');
-    setTimeout(() => { button.classList.remove('copied'); button.textContent = '⧉'; }, 1100);
-  } catch {
     const field = document.createElement('textarea');
     field.value = text;
+    field.setAttribute('readonly', '');
     field.style.position = 'fixed';
+    field.style.top = '-1000px';
     field.style.opacity = '0';
     document.body.append(field);
     field.select();
-    document.execCommand('copy');
+    const ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
     field.remove();
-    showToast('Алгоритм скопирован');
+    return ok !== false;
+  } catch { return false; }
+}
+async function copyText(text, button, message = 'Алгоритм скопирован') {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    copied = copyWithFallback(text);
   }
+  if (!copied) {
+    showToast('Не удалось скопировать — выдели текст вручную');
+    return;
+  }
+  showToast(message);
+  if (!button) return;
+  const previous = button.textContent;
+  button.classList.add('copied');
+  button.textContent = '✓';
+  setTimeout(() => { button.classList.remove('copied'); button.textContent = previous === '✓' ? '⧉' : previous; }, 1100);
 }
 
 let searchTimeout = 0;
@@ -403,6 +473,13 @@ $('#algorithm-filters').addEventListener('click', event => {
   else selectAlgorithmFilter(button.dataset.filter);
 });
 $('#algorithm-list').addEventListener('click', event => {
+  if (event.target.closest('[data-reset-search]')) {
+    const field = $('#algorithm-search');
+    if (field) field.value = '';
+    if (window.location.hash !== '#all') window.location.hash = 'all';
+    else selectAlgorithmFilter('all');
+    return;
+  }
   const viewerButton = event.target.closest('[data-open-cube]');
   if (viewerButton) {
     const item = algorithms.find(algorithmCase => algorithmCase.id === viewerButton.dataset.openCube);
@@ -422,6 +499,9 @@ $$('.stage-tab').forEach((tab, index, tabs) => {
     tabs[next].focus();
     tabs[next].click();
   });
+});
+$('#copy-scramble').addEventListener('click', () => {
+  copyText($('#scramble-text').textContent.trim(), $('#copy-scramble'), 'Скрамбл скопирован');
 });
 $('#new-scramble').addEventListener('click', () => {
   if (timerState === 'running') { showToast('Сначала останови таймер'); return; }
@@ -456,6 +536,11 @@ document.addEventListener('focusin', event => {
 });
 window.addEventListener('blur', cancelHold);
 $('#history-list').addEventListener('click', event => {
+  if (event.target.closest('[data-history-more]')) {
+    historyLimit += HISTORY_STEP;
+    renderHistory();
+    return;
+  }
   const button = event.target.closest('[data-remove]');
   if (!button) return;
   attempts = attempts.filter(item => item.id !== button.dataset.remove);
@@ -470,6 +555,17 @@ $('#clear-history').addEventListener('click', () => {
   persistAttempts();
   renderStats();
   showToast('История очищена');
+});
+
+// Печать: если каталог ещё ни разу не открывали, карточки не построены и лист
+// вышел бы пустым. Дорисовываем список перед печатью (в print-CSS он виден).
+window.addEventListener('beforeprint', () => {
+  if (!document.querySelector('#algorithm-list .algorithm-card')) renderAlgorithms();
+});
+$('#cube-viewer')?.addEventListener('close', () => {
+  if (!hashBeforeViewer) return;
+  try { history.replaceState(null, '', hashBeforeViewer); } catch {}
+  hashBeforeViewer = '';
 });
 
 const date = new Intl.DateTimeFormat('ru', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()).replace('.', '').toUpperCase();

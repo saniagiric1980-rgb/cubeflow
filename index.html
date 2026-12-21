@@ -34,13 +34,14 @@
   <title>CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3 Метод Фридриха</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261221e">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261221g">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
+  <a class="skip-link" href="#top">Перейти к содержимому</a>
   <div class="site-noise" aria-hidden="true"></div>
   <noscript><p class="noscript-note">Каталог алгоритмов, 3D-схемы и таймер работают на JavaScript. Включи его в настройках браузера — и страница оживёт.</p></noscript>
   <header class="topbar">
@@ -129,7 +130,7 @@
           <p class="section-intro">Полный список CFOP: 41 случая F2L, 57 OLL и 21 PLL. Найди номер или название, разбери схему исходного состояния и скопируй алгоритм.</p>
         </div>
         <div class="algorithm-toolbar">
-          <label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="algorithm-search" type="search" placeholder="Найти алгоритм или случай…" autocomplete="off"><kbd>/</kbd></label>
+          <label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="algorithm-search" type="search" placeholder="Найти алгоритм или случай…" autocomplete="off" aria-label="Поиск по номеру, названию или записи ходов"><kbd>/</kbd></label>
           <div class="filter-tabs" id="algorithm-filters" role="group" aria-label="Фильтр алгоритмов">
             <button class="filter-chip" type="button" data-filter="all" aria-pressed="false">Все <span>119</span></button>
             <button class="filter-chip is-active" type="button" data-filter="F2L" aria-pressed="true">F2L <span>41</span></button>
@@ -158,7 +159,7 @@
         </div>
         <div class="timer-workspace">
           <div class="timer-main-panel">
-            <div class="scramble-header"><span>ТВОЙ СКРАМБЛ <i class="scramble-dot"></i></span><button id="new-scramble" class="icon-button" type="button" aria-label="Сгенерировать новый скрамбл" title="Новый скрамбл">⟳</button></div>
+            <div class="scramble-header"><span>ТВОЙ СКРАМБЛ <i class="scramble-dot"></i></span><div class="scramble-actions"><button id="copy-scramble" class="icon-button" type="button" aria-label="Скопировать скрамбл" title="Скопировать скрамбл">⧉</button><button id="new-scramble" class="icon-button" type="button" aria-label="Сгенерировать новый скрамбл" title="Новый скрамбл">⟳</button></div></div>
             <div class="scramble-text" id="scramble-text" aria-live="polite">R U R′ U′ F2 D L′ U2</div>
             <div class="timer-display-wrap"><div class="timer-glow" aria-hidden="true"></div><div class="timer-display" id="clock" aria-live="off">0.00</div><span class="timer-state" id="timer-status">ГОТОВ К СТАРТУ</span></div>
             <button id="timer-button" class="timer-start" type="button"><span class="start-icon" id="start-icon">▶</span><span id="timer-button-label">Нажми, чтобы начать</span><kbd>SPACE</kbd></button>
@@ -210,6 +211,6 @@
       <p class="cube-viewer-hint">Потяни куб, чтобы повернуть его. Формула проигрывается ход за ходом.</p>
     </section>
   </dialog>
-  <script type="module" src="./app.js?v=20261221e"></script>
+  <script type="module" src="./app.js?v=20261221g"></script>
 </body>
 </html>
