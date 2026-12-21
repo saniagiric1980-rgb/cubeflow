@@ -34,6 +34,11 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8'
 };
 
+// Метка времени и клиент в каждой строке лога — без них невозможно понять,
+// пришёл ли запрос от браузера пользователя или от прокси предпросмотра.
+const stamp = () => new Date().toISOString().slice(11, 19);
+const log = request => `${stamp()} ${request.headers['x-forwarded-for'] || request.socket.remoteAddress} ${(request.headers['user-agent'] || '-').slice(0, 40)}`;
+
 const send = (response, status, body, headers = {}) => {
   response.writeHead(status, {
     'Cache-Control': 'no-store, must-revalidate',
@@ -62,7 +67,7 @@ const server = createServer(async (request, response) => {
   try {
     await handleRequest(request, response);
   } catch (error) {
-    console.error(`Ошибка обработки ${request.method} ${request.url}:`, error.message);
+    console.error(`${log(request)} ошибка ${request.method} ${request.url}: ${error.message}`);
     if (!response.headersSent) send(response, 500, 'Internal Server Error');
     else response.destroy();
   }
@@ -86,7 +91,7 @@ async function handleRequest(request, response) {
     stats = await fs.stat(filePath);
   } catch {
     send(response, 404, `Не найдено: ${pathname}`);
-    console.log(`${request.method} ${pathname} → 404`);
+    console.log(`${log(request)} ${request.method} ${pathname} → 404`);
     return;
   }
   if (stats.isDirectory()) {
@@ -102,7 +107,7 @@ async function handleRequest(request, response) {
     'Cache-Control': 'no-store, must-revalidate',
     'X-Content-Type-Options': 'nosniff'
   });
-  console.log(`${request.method} ${pathname} → 200 ${type}`);
+  console.log(`${log(request)} ${request.method} ${pathname} → 200 ${type}`);
   createReadStream(filePath).pipe(response);
 }
 

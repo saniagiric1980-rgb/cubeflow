@@ -23,7 +23,6 @@
     "url": "https://cubeflow-lake.vercel.app/"  
  }
   </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5483611333393248" crossorigin="anonymous"></script>
   <title>CubeFlow — CFOP: F2L, OLL, PLL и таймер 3×3 Метод Фридриха</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +31,34 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
 <body>
+  <div class="fatal-error" id="fatal-error" role="alert" hidden></div>
+  <script>
+    // Диагностика запуска: если модуль не загрузился или упал, это должно быть
+    // видно на странице, а не только в консоли разработчика.
+    (function () {
+      var box = document.getElementById('fatal-error');
+      function report(text) {
+        if (!box) return;
+        box.hidden = false;
+        box.textContent = (box.textContent ? box.textContent + '\n' : '') + text;
+      }
+      window.__cubeflowReport = report;
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && target !== window && (target.src || target.href)) {
+          report('Не загрузился ресурс: ' + (target.src || target.href));
+          return;
+        }
+        report('Ошибка скрипта: ' + (event.message || 'неизвестно') + (event.filename ? ' — ' + event.filename + ':' + event.lineno : ''));
+      }, true);
+      window.addEventListener('unhandledrejection', function (event) {
+        report('Необработанная ошибка: ' + String(event.reason && event.reason.message || event.reason));
+      });
+      window.setTimeout(function () {
+        if (!window.__cubeflowReady) report('Модуль app.js не запустился за 6 секунд — страница работает без интерактива.');
+      }, 6000);
+    })();
+  </script>
   <div class="site-noise" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="CubeFlow — главная">
