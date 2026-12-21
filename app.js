@@ -8,7 +8,29 @@ const stages = {
 import { algorithms } from './data/cfop-algorithms.mjs';
 
 import { caseDisplayName, createCubeDiagram, formatTime, randomScramble, trimmedAverage } from './logic.mjs';
-import { openCubeViewer } from './cube-viewer.js?v=case-names-1';
+
+// 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
+// каталог, поиск и таймер продолжают работать.
+let viewerModule = null;
+let viewerPromise = null;
+function loadViewer() {
+  if (!viewerPromise) {
+    viewerPromise = import('./cube-viewer.js?v=local-three-1')
+      .then(module => { viewerModule = module; return module; })
+      .catch(error => {
+        console.error('CubeFlow — не удалось загрузить 3D-просмотрщик:', error);
+        viewerPromise = null;
+        return null;
+      });
+  }
+  return viewerPromise;
+}
+function warmUpViewer() { loadViewer(); }
+async function openCube(item) {
+  const module = viewerModule || await loadViewer();
+  if (!module?.openCubeViewer) { showToast('3D-просмотр сейчас недоступен'); return; }
+  module.openCubeViewer(item);
+}
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -27,7 +49,16 @@ let toastTimeout = 0;
 function loadAttempts() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved.filter(item => Number.isFinite(item.time) && item.time > 0).slice(0, 100) : [];
+    if (!Array.isArray(saved)) return [];
+    // У записей из ранних версий не было id — восстанавливаем его, иначе кнопка
+    // удаления получала data-remove="undefined" и стирала все такие попытки.
+    return saved
+      .filter(item => Number.isFinite(item.time) && item.time > 0)
+      .slice(0, 100)
+      .map((item, index) => ({
+        ...item,
+        id: typeof item.id === 'string' && item.id ? item.id : `legacy-${index}-${Math.round(item.time)}`
+      }));
   } catch { return []; }
 }
 function persistAttempts() {
@@ -54,7 +85,7 @@ function updateAlgorithmCounts() {
 }
 function renderAlgorithms() {
   const query = $('#algorithm-search').value.trim().toLocaleLowerCase('ru');
-  const filtered = algorithms.filter(item => (activeFilter === 'all' || item.stage === activeFilter) && `${item.stage} ${item.caseId} ${item.title} ${item.group} ${item.algorithm}`.toLocaleLowerCase('ru').includes(query));
+  const filtered = algorithms.filter(item => (activeFilter === 'all' || item.stage === activeFilter) && `${item.stage} ${item.caseId} ${item.title} ${item.group} ${item.algorithm} ${caseDisplayName(item)}`.toLocaleLowerCase('ru').includes(query));
   $('#algorithm-result-count').textContent = `${filtered.length} из ${algorithms.length} случаев`;
   $('#f2l-sheet-note').hidden = activeFilter !== 'F2L';
   const list = $('#algorithm-list');
@@ -74,9 +105,10 @@ function renderAlgorithms() {
         : `${safeGroup} · один из 21 случая PLL.`;
     const f2lClass = item.stage === 'F2L' ? ' algorithm-card--f2l' : '';
     const cubeControl = `<button class="cube-interact-button" type="button" data-open-cube="${escapeHtml(item.id)}" aria-label="Открыть 3D-куб и воспроизвести ${item.stage} ${safeTitle}" title="Вращать куб и воспроизвести алгоритм"><span aria-hidden="true">↻</span> 3D</button>`;
+    // Подписи совпадают с палитрой схемы: фронт — синий, правая грань — красная.
     const orientationFaces = item.stage === 'F2L'
-      ? [['F', 'КРАСНЫЙ ФРОНТ'], ['R', 'ЗЕЛЁНАЯ ПРАВАЯ']]
-      : [['U', 'ЖЁЛТЫЙ ВЕРХ'], ['F', 'ЗЕЛЁНЫЙ ФРОНТ']];
+      ? [['F', 'СИНИЙ ФРОНТ'], ['R', 'КРАСНАЯ ПРАВАЯ']]
+      : [['U', 'ЖЁЛТЫЙ ВЕРХ'], ['F', 'СИНИЙ ФРОНТ']];
     const orientationPalette = item.stage === 'F2L' ? 'f2l' : 'standard';
     const orientationMarkup = orientationFaces.map(([face, label]) => `<span class="cube-orientation-face cube-orientation-face--${orientationPalette}-${face.toLowerCase()}"><b>${face}</b><span>${label}</span></span>`).join('');
     const sequenceMarkup = `<div class="algo-sequence" aria-label="Алгоритм: ${safeSequence}">${formatSequence(item.algorithm, item.stage)}</div>`;
@@ -100,6 +132,8 @@ function selectStage(key) {
   $('#stage-symbol').textContent = stage.symbol;
   $('#stage-progress').style.width = `${stage.progress}%`;
   $('#stage-detail').dataset.watermark = stage.label;
+  const activeTab = $(`.stage-tab[data-stage="${key}"]`);
+  if (activeTab?.id) $('#stage-detail').setAttribute('aria-labelledby', activeTab.id);
 }
 function selectAlgorithmFilter(filter) {
   activeFilter = filter;
@@ -144,6 +178,10 @@ function resetTimer() {
 function setScramble(value = randomScramble()) {
   $('#scramble-text').textContent = value;
   resetTimer();
+}
+function refreshScramble(value = randomScramble()) {
+  // Меняет только текст скрамбла, не сбрасывая показания табло.
+  $('#scramble-text').textContent = value;
 }
 function drawClock() {
   if (timerState !== 'running') return;
@@ -195,7 +233,10 @@ function stopTimer() {
   attempts = attempts.slice(0, 100);
   persistAttempts();
   renderStats();
-  setScramble();
+  // Результат остаётся на табло до следующего старта: новый скрамбл готовим,
+  // но показания таймера не сбрасываем.
+  setTimerState('idle');
+  refreshScramble();
   showToast(`Сборка записана · ${formatTime(solveTime)}`);
 }
 function cancelHold() {
@@ -287,7 +328,7 @@ $('#algorithm-search').addEventListener('input', renderAlgorithms);
 $('#algorithm-search').addEventListener('keydown', event => { if (event.key === 'Escape') { event.currentTarget.value = ''; renderAlgorithms(); } });
 window.addEventListener('hashchange', navigatePage);
 document.addEventListener('keydown', event => {
-  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   event.preventDefault();
   $('#algorithm-search').focus();
 });
@@ -302,7 +343,7 @@ $('#algorithm-list').addEventListener('click', event => {
   const viewerButton = event.target.closest('[data-open-cube]');
   if (viewerButton) {
     const item = algorithms.find(algorithmCase => algorithmCase.id === viewerButton.dataset.openCube);
-    if (item) openCubeViewer(item);
+    if (item) openCube(item);
     return;
   }
   const button = event.target.closest('[data-copy]');
@@ -319,18 +360,33 @@ $$('.stage-tab').forEach((tab, index, tabs) => {
     tabs[next].click();
   });
 });
-$('#new-scramble').addEventListener('click', () => { setScramble(); showToast('Новый скрамбл готов'); });
+$('#new-scramble').addEventListener('click', () => {
+  if (timerState === 'running') { showToast('Сначала останови таймер'); return; }
+  setScramble();
+  showToast('Новый скрамбл готов');
+});
 $('#timer-button').addEventListener('click', () => timerState === 'running' ? stopTimer() : startTimer());
+// Пробел — горячая клавиша только страницы тренировки: на главной и в каталоге
+// он не должен запускать невидимый таймер и не должен блокировать прокрутку.
+const isTimerPage = () => document.body.dataset.page === 'timer';
 document.addEventListener('keydown', event => {
-  if (event.code !== 'Space' || event.repeat || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.code !== 'Space' || event.repeat || !isTimerPage()) return;
+  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
   event.preventDefault();
   if (timerState === 'running') stopTimer();
   else beginSpaceHold();
 });
 document.addEventListener('keyup', event => {
-  if (event.code !== 'Space') return;
+  if (event.code !== 'Space' || !keyHeld) return;
   event.preventDefault();
   releaseSpace();
+});
+// Предзагрузка 3D-модуля при наведении или фокусе на кнопке «3D».
+document.addEventListener('pointerover', event => {
+  if (event.target.closest?.('[data-open-cube]')) warmUpViewer();
+}, { passive: true });
+document.addEventListener('focusin', event => {
+  if (event.target.closest?.('[data-open-cube]')) warmUpViewer();
 });
 window.addEventListener('blur', cancelHold);
 $('#history-list').addEventListener('click', event => {

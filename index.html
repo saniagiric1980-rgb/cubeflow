@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#160f24">
   <meta name="description" content="Изучай сборку кубика Рубика 3×3 по CFOP: 41 случай F2L, 57 OLL и 21 PLL с алгоритмами и схемами. Бесплатный онлайн-таймер для спидкубинга.">
-  <meta name="keywords" content="спидкубинг, алгоритмы CFOP, F2L 3×3, OLL 3×3, PLL 3×3, таймер кубика Рубика">
   <meta name="google-site-verification" content="DCcPjv-GfM4emZYv8rcuWhdexDp5hphIxpzaVVf0DDE">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CubeFlow">
@@ -86,15 +85,16 @@
           <div><div class="eyebrow"><span class="section-index">01</span> МЕТОД СБОРКИ</div><h2 id="method-title">Четыре шага.<br><span>Один поток.</span></h2></div>
           <p class="section-intro">CFOP разбивает решение куба на понятные этапы. Освой каждый отдельно — и постепенно соединяй их в один плавный солв.</p>
         </div>
+        <p class="seo-intro seo-intro--home">Справочник алгоритмов CFOP для кубика Рубика 3×3: F2L помогает собрать первые два слоя, OLL — ориентировать верхнюю грань, PLL — переставить элементы последнего слоя. Используй поиск по названию, номеру случая или записи ходов и тренируй решения с таймером спидкубинга.</p>
         <div class="method-layout">
           <div class="stage-list" role="tablist" aria-label="Этапы метода CFOP">
-            <button class="stage-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="stage-detail" data-stage="cross"><span class="stage-count">01</span><span class="stage-tab-text"><strong>Cross</strong><small>Собери крест</small></span><span class="stage-letter">C</span><span class="stage-chevron">↗</span></button>
-            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="f2l"><span class="stage-count">02</span><span class="stage-tab-text"><strong>F2L</strong><small>Первые два слоя</small></span><span class="stage-letter">F</span><span class="stage-chevron">↗</span></button>
-            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="oll"><span class="stage-count">03</span><span class="stage-tab-text"><strong>OLL</strong><small>Ориентируй верх</small></span><span class="stage-letter">O</span><span class="stage-chevron">↗</span></button>
-            <button class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="pll"><span class="stage-count">04</span><span class="stage-tab-text"><strong>PLL</strong><small>Расставь элементы</small></span><span class="stage-letter">P</span><span class="stage-chevron">↗</span></button>
-            <div class="stage-foot"><span class="stage-foot-dot"></span><span>СОБИРАЙ В СВОЁМ ТЕМПЕ</span><span class="stage-foot-count">4 / 4</span></div>
+            <button id="stage-tab-cross" class="stage-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="stage-detail" data-stage="cross"><span class="stage-count">01</span><span class="stage-tab-text"><strong>Cross</strong><small>Собери крест</small></span><span class="stage-letter">C</span><span class="stage-chevron">↗</span></button>
+            <button id="stage-tab-f2l" class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="f2l"><span class="stage-count">02</span><span class="stage-tab-text"><strong>F2L</strong><small>Первые два слоя</small></span><span class="stage-letter">F</span><span class="stage-chevron">↗</span></button>
+            <button id="stage-tab-oll" class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="oll"><span class="stage-count">03</span><span class="stage-tab-text"><strong>OLL</strong><small>Ориентируй верх</small></span><span class="stage-letter">O</span><span class="stage-chevron">↗</span></button>
+            <button id="stage-tab-pll" class="stage-tab" type="button" role="tab" aria-selected="false" aria-controls="stage-detail" data-stage="pll"><span class="stage-count">04</span><span class="stage-tab-text"><strong>PLL</strong><small>Расставь элементы</small></span><span class="stage-letter">P</span><span class="stage-chevron">↗</span></button>
+            <div class="stage-foot" role="presentation"><span class="stage-foot-dot"></span><span>СОБИРАЙ В СВОЁМ ТЕМПЕ</span><span class="stage-foot-count">4 / 4</span></div>
           </div>
-          <article class="stage-detail" id="stage-detail" role="tabpanel" aria-live="polite" tabindex="0">
+          <article class="stage-detail" id="stage-detail" role="tabpanel" aria-live="polite" aria-labelledby="stage-tab-cross" tabindex="0">
             <div class="detail-top"><span class="detail-label" id="stage-label">STAGE 01 / CROSS</span><span class="detail-symbol" id="stage-symbol">✳</span></div>
             <h3 id="stage-name">Крест</h3>
             <p class="detail-lead" id="stage-description">Собери четыре ребра вокруг выбранного центра. Цвет боковой наклейки каждого ребра должен совпасть с центром своей грани.</p>
@@ -118,7 +118,6 @@
           <div><div class="eyebrow"><span class="section-index">02</span> БИБЛИОТЕКА ХОДОВ</div><h2 id="algorithms-title">Алгоритмы<br><span>без магии.</span></h2></div>
           <p class="section-intro">Полный список CFOP: 41 случая F2L, 57 OLL и 21 PLL. Найди номер или название, разбери схему исходного состояния и скопируй алгоритм.</p>
         </div>
-        <p class="seo-intro">Справочник алгоритмов CFOP для кубика Рубика 3×3: F2L помогает собрать первые два слоя, OLL — ориентировать верхнюю грань, PLL — переставить элементы последнего слоя. Используй поиск по названию, номеру случая или записи ходов и тренируй решения с таймером спидкубинга.</p>
         <div class="algorithm-toolbar">
           <label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="algorithm-search" type="search" placeholder="Найти алгоритм или случай…" autocomplete="off"><kbd>/</kbd></label>
           <div class="filter-tabs" id="algorithm-filters" role="group" aria-label="Фильтр алгоритмов">
@@ -134,7 +133,7 @@
           <span class="f2l-sheet-orientation">U / F / R<br><small>ВЕРХ · ФРОНТ · ПРАВО</small></span>
         </aside>
         <div class="algorithm-results" aria-live="polite"><span id="algorithm-result-count">41 из 119 случаев</span><span>ПОЛНЫЙ CFOP · F2L 41 / OLL 57 / PLL 21</span></div>
-        <div class="algorithm-list" id="algorithm-list" aria-live="polite"></div>
+        <div class="algorithm-list" id="algorithm-list"></div>
         <div class="notation-note"><span class="notation-icon">i</span><div><strong>Как читать схему и нотацию</strong><p>Кубик показывает исходное состояние, восстановленное обратным применением алгоритма к собранной модели; схема пересчитывается отдельно для каждого случая. Буква — поворот на 90° по часовой; <code>'</code> — против; <code>2</code> — на 180°. Источники наборов: <a href="https://cubequest.site/en/rubik-cube/f2l/basic/" target="_blank" rel="noreferrer">F2L</a>, <a href="https://speedcubedb.com/a/3x3/OLL" target="_blank" rel="noreferrer">OLL</a>, <a href="https://cubingcheatsheet.com/algs3x_pll.html" target="_blank" rel="noreferrer">PLL</a>.</p></div><span class="notation-faces" aria-hidden="true">R · U · F · L · D · B</span></div>
       </div>
     </section>

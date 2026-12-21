@@ -531,11 +531,20 @@ export function trimmedAverage(values) {
 export function randomScramble(random = Math.random) {
   const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
   const suffixes = ['', "'", '2'];
+  // Берём элемент по индексу из диапазона [0, list.length - 1]. Если источник
+  // случайности «залип» (постоянное значение), мы всё равно получаем валидный
+  // элемент и никогда не уходим в бесконечный цикл подбора.
+  const pick = list => {
+    const value = random();
+    const index = Number.isFinite(value) ? Math.floor(value * list.length) : 0;
+    return list[Math.min(Math.max(index, 0), list.length - 1)];
+  };
   const moves = [];
-  while (moves.length < 20) {
-    const face = faces[Math.floor(random() * faces.length)];
-    if (moves.at(-1)?.[0] === face) continue;
-    moves.push(face + suffixes[Math.floor(random() * suffixes.length)]);
+  let previousFace = '';
+  for (let index = 0; index < 20; index++) {
+    const face = pick(faces.filter(faceName => faceName !== previousFace));
+    moves.push(face + pick(suffixes));
+    previousFace = face;
   }
   return moves.join(' ');
 }

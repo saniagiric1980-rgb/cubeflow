@@ -4,8 +4,9 @@
 // Совместим с исходным logic.mjs
 // ============================================================
 
+// three.js лежит в репозитории (vendor/three), внешний CDN не требуется.
 import * as THREE from
-  'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+  './vendor/three/three.module.js';
 
 import {
   CUBE_COLORS,
@@ -105,7 +106,7 @@ const SETTINGS = {
 
   showCenterMarks: true,
 
-  debug: true
+  debug: false
 
 };
 
