@@ -691,31 +691,23 @@ function getMaterial(color) {
 
     roughness:
 
-      isWhite ? 0.22 :
+      isWhite ? 0.52 :
 
-      isMuted ? 0.78 :
+      isMuted ? 0.82 :
 
-      isInner ? 0.85 :
+      isInner ? 0.9 :
 
-      0.3,
+      0.45,
 
     metalness: 0.03,
 
     emissive:
 
-      isWhite ? '#ffffff' :
-
-      (isMuted || isInner) ? '#000000' :
-
-      color,
+      (isWhite || isMuted || isInner) ? '#000000' : color,
 
     emissiveIntensity:
 
-      isWhite ? 0.3 :
-
-      (isMuted || isInner) ? 0 :
-
-      0.06
+      (isWhite || isMuted || isInner) ? 0 : 0.04
 
   });
 
@@ -2218,9 +2210,9 @@ function createLights() {
 
     '#ffffff',
 
-    '#eef2f7',
+    '#e7edf6',
 
-    2.1
+    1.3
 
   );
 
@@ -2230,7 +2222,7 @@ function createLights() {
 
     '#ffffff',
 
-    2.4
+    1.7
 
   );
 
@@ -2242,7 +2234,7 @@ function createLights() {
 
     '#d8e6ff',
 
-    1.1
+    0.65
 
   );
 
@@ -2254,7 +2246,7 @@ function createLights() {
 
     '#ffffff',
 
-    1.4
+    0.55
 
   );
 
@@ -2516,6 +2508,12 @@ function initializeViewer() {
   );
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  // Без тонмаппинга яркие грани «выжигались» в белый; ACES мягко сжимает
+  // светлые участки, поэтому жёлтая и белая грани читаются как цвет, а не как засвет.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  renderer.toneMappingExposure = 1.05;
 
   renderer.setClearColor(0x000000, 0);
 

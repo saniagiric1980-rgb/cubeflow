@@ -285,3 +285,52 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
 
 /* Заголовок карточки не должен ломаться на три строки в узкой колонке */
 .algo-content h3{text-wrap:balance;overflow-wrap:break-word}
+
+/* ============================================================
+   Читаемость: крупнее мелкие подписи вне карточек
+   (пояснения под каталогом, панель таймера, статистика, подвал)
+   ============================================================ */
+/* каталог и пояснения под списком случаев */
+.algorithm-results{font-size:10px}
+.notation-note{font-size:12px;line-height:1.7}
+.notation-note p{font-size:12px;line-height:1.78}
+.f2l-sheet-index{font-size:10px;line-height:1.5}
+.f2l-sheet-orientation{font-size:10px;line-height:1.5}
+.f2l-sheet-copy strong{font-size:15px}
+.f2l-sheet-copy span{font-size:12px;line-height:1.65}
+.search-field{font-size:12px}
+.filter-chip{font-size:11px}
+/* блок метода: подпись шага и подсказки */
+.detail-lead{font-size:13px}
+.detail-tip{font-size:12px;line-height:1.7}
+.detail-moves{font-size:10px}
+.stage-foot{font-size:10px}
+.stage-tab-text small{font-size:11px}
+.equation-kicker{font-size:9.5px}
+.cfop-equation strong{font-size:9px}
+/* таймер */
+.timer-state{font-size:10px}
+.timer-session{font-size:10px}
+.timer-help{font-size:10px}
+.keycap{font-size:9px}
+.stats-title{font-size:10px}
+.stat-row span{font-size:11px}
+.stat-hint{font-size:10px}
+.chart-caption{font-size:9px}
+.stats-foot{font-size:9px;line-height:1.55}
+.history-heading h3{font-size:15px}
+.history-index{font-size:9.5px}
+.history-number{font-size:10px}
+.history-scramble{font-size:10px}
+.history-date{font-size:9.5px}
+.clear-history{font-size:10px}
+.photo-label-index{font-size:10px}
+.photo-side-mark{font-size:9px}
+/* подвал и мелкие примечания на главной */
+.footer{font-size:9.5px}
+.hero-bottom-note{font-size:9px}
+/* панель 3D-просмотрщика */
+.viewer-eyebrow{font-size:9px}
+.cube-viewer-hint{font-size:10px}
+.cube-viewer-status{font-size:10px}
+.viewer-speed{font-size:10px}

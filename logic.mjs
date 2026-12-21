@@ -18,8 +18,10 @@ export const F2L_LIGHT_PALETTE = Object.freeze({
   D: '#ffffff',
   F: '#2094f3',
   R: '#ef4444',
-  mutedTop: '#f3f5f8',
-  mutedSide: '#e2e5ea',
+  // Неактивные наклейки: серый намеренно темнее белого, иначе белые углы
+  // (грань D) сливались с фоном схемы — их было не отличить от серых клеток.
+  mutedTop: '#b8c1d1',
+  mutedSide: '#96a1b5',
   outline: '#16141f'
 });
 
