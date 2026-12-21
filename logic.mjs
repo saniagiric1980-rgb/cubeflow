@@ -18,8 +18,10 @@ export const F2L_LIGHT_PALETTE = Object.freeze({
   D: '#ffffff',
   F: '#2094f3',
   R: '#ef4444',
-  mutedTop: '#f3f5f8',
-  mutedSide: '#e2e5ea',
+  // Неактивные наклейки: серый намеренно темнее белого, иначе белые углы
+  // (грань D) сливались с фоном схемы — их было не отличить от серых клеток.
+  mutedTop: '#b8c1d1',
+  mutedSide: '#96a1b5',
   outline: '#16141f'
 });
 
@@ -418,6 +420,22 @@ function createArrowLine(x1, y1, x2, y2, color, doubleHeaded, markerEndId, marke
   return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"${startAttr} marker-end="url(#${markerEndId})"/>`;
 }
 
+// Узор из книги-источника для случаев, где формула с широкими ходами переносит
+// центры: симулятор нормализует куб к жёлтому верху и получает другую картинку.
+// 1 — жёлтая наклейка, 0 — любая другая.
+function facesFromSourcePattern(diagram) {
+  const mark = value => (value ? 'U' : 'other');
+  const { top = [], sides = {} } = diagram;
+  const reverse = list => [...list].reverse().map(mark);
+  return {
+    U: top.map(mark),
+    B: reverse(sides.top || [0, 0, 0]),
+    F: (sides.bottom || [0, 0, 0]).map(mark),
+    L: (sides.left || [0, 0, 0]).map(mark),
+    R: reverse(sides.right || [0, 0, 0])
+  };
+}
+
 function createTopDown2DDiagram(item, faces) {
   const isOLL = item.stage === 'OLL';
   const safeId = String(item.id || 'case').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -490,11 +508,109 @@ function createF2LDiagram(item, faces) {
   return `<svg class="cube-diagram cube-diagram--f2l" viewBox="0 0 110 108" role="img" aria-label="3D-схема исходного состояния перед алгоритмом ${stage} ${title}; состояние построено обратным применением алгоритма к собранному кубу" xmlns="http://www.w3.org/2000/svg">${drawF2LFace(rightFace, faces.R, 'R', ctx)}${drawF2LFace(frontFace, faces.F, 'F', ctx)}${drawF2LFace(topFace, faces.U, 'U', ctx)}</svg>`;
 }
 
+// --- Схема креста ---
+// Крест читается сверху, как кубик в руках: белые рёбра обычно держат в верхнем
+// слое, поэтому поворачивать куб не нужно. Кроме ряда, примыкающего к верхней
+// грани, схема показывает и средний ряд боковых граней — иначе застрявшее между
+// слоями ребро на ней просто не видно.
+function crossStartFaces(item) {
+  return stateToFaces(applyAlgorithm(solvedCubeState(), invertAlgorithm(item.algorithm)));
+}
+
+// Пары наклеек, образующие рёбра куба: нужны, чтобы находить на схеме именно
+// крестовые рёбра и подсвечивать только их.
+const EDGE_FACELET_PAIRS = [
+  [['D', 1], ['F', 7]], [['D', 3], ['L', 7]], [['D', 5], ['R', 7]], [['D', 7], ['B', 7]],
+  [['U', 7], ['F', 1]], [['U', 3], ['L', 1]], [['U', 5], ['R', 1]], [['U', 1], ['B', 1]],
+  [['F', 5], ['R', 3]], [['F', 3], ['L', 5]], [['B', 3], ['R', 5]], [['B', 5], ['L', 3]]
+];
+const CROSS_COLOR_PAIRS = [['D', 'F'], ['D', 'L'], ['D', 'R'], ['D', 'B']];
+
+// Ключи наклеек, которые принадлежат четырём белым рёбрам креста.
+function crossStickerKeys(faces) {
+  const keys = new Set();
+  for (const pair of CROSS_COLOR_PAIRS) {
+    const wanted = [...pair].sort().join('');
+    for (const [[f1, i1], [f2, i2]] of EDGE_FACELET_PAIRS) {
+      if ([faces[f1][i1], faces[f2][i2]].sort().join('') === wanted) {
+        keys.add(`${f1}:${i1}`);
+        keys.add(`${f2}:${i2}`);
+        break;
+      }
+    }
+  }
+  return keys;
+}
+
+function drawCrossSideRows(faces, { ox, oy, cell, bar, colorFor, muted, keys }) {
+  const parts = [];
+  // Как и в схемах OLL/PLL: у граней B и R порядок колонок обратный, потому что
+  // мы смотрим на куб сверху, а фронт находится внизу картинки.
+  const columnOrder = { B: [2, 1, 0], F: [0, 1, 2], L: [0, 1, 2], R: [2, 1, 0] };
+  // Три ряда боковых граней: верхний (рёбра верхнего слоя), средний (застрявшие
+  // между слоями) и нижний (уже стоящие в нижнем слое). Цветными остаются только
+  // наклейки крестовых рёбер, остальное приглушено.
+  for (const row of [0, 1, 2]) {
+    const offset = 2.5 + row * (bar + 1.2);
+    for (const face of ['B', 'F']) {
+      const y = face === 'B' ? oy - bar - offset : oy + cell * 3 + offset;
+      columnOrder[face].forEach((col, position) => {
+        const index = row * 3 + col;
+        const isCross = keys.has(`${face}:${index}`);
+        const fill = isCross ? colorFor(faces[face][index]) : muted;
+        if (fill) parts.push(`<rect x="${ox + position * cell + 2}" y="${y}" width="${cell - 4}" height="${bar}" rx="1.2" fill="${fill}"/>`);
+      });
+    }
+    for (const face of ['L', 'R']) {
+      const x = face === 'L' ? ox - bar - offset : ox + cell * 3 + offset;
+      columnOrder[face].forEach((col, position) => {
+        const index = row * 3 + col;
+        const isCross = keys.has(`${face}:${index}`);
+        const fill = isCross ? colorFor(faces[face][index]) : muted;
+        if (fill) parts.push(`<rect x="${x}" y="${oy + position * cell + 2}" width="${bar}" height="${cell - 4}" rx="1.2" fill="${fill}"/>`);
+      });
+    }
+  }
+  return parts;
+}
+
+export function createCrossDiagram(item) {
+  const faces = crossStartFaces(item);
+  const title = escapeAttr(item.title || 'Крест');
+  const cell = 26;
+  const ox = 13;
+  const oy = 13;
+  const bar = 5.5;
+  const pad = 2.5 + 2 * (bar + 1.2) + bar + 2;
+  const background = '#191327';
+  const border = '#4b3f66';
+  const empty = '#241d3a';
+  const parts = [`<rect x="${1 - pad}" y="${1 - pad}" width="${102 + pad * 2}" height="${102 + pad * 2}" rx="7" fill="${background}" stroke="${border}" stroke-width="1"/>`];
+  // На схеме светятся только центр и наклейки четырёх белых рёбер: остальное
+  // приглушено, иначе верхняя грань читается как «здесь всё уже собрано».
+  const keys = crossStickerKeys(faces);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const index = row * 3 + col;
+      const visible = index === 4 || keys.has(`U:${index}`);
+      const fill = visible ? (CUBE_COLORS[faces.U[index]] ?? empty) : empty;
+      parts.push(`<rect x="${ox + col * cell}" y="${oy + row * cell}" width="${cell}" height="${cell}" fill="${fill}" stroke="${border}" stroke-width="1.2"/>`);
+    }
+  }
+  parts.push(...drawCrossSideRows(faces, { ox, oy, cell, bar, muted: empty, keys, colorFor: color => CUBE_COLORS[color] ?? null }));
+  const box = 104 + pad * 2;
+  return `<svg class="cube-diagram cube-diagram--2d cube-diagram--cross" viewBox="${-pad} ${-pad} ${box} ${box}" role="img" aria-label="Схема креста ${title}: вид сверху; белые клетки — рёбра, которые уже на месте, цветные показывают, куда нужно поставить ребро" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
 export function createCubeDiagram(item) {
+  if (item.stage === 'CROSS') {
+    return createCrossDiagram(item);
+  }
   if (item.stage === 'PLL') {
     return createTopDown2DDiagram(item, getBestPllFaces(item.algorithm));
   }
   if (item.stage === 'OLL') {
+    if (item.diagram) return createTopDown2DDiagram(item, facesFromSourcePattern(item.diagram));
     return createTopDown2DDiagram(item, cubeFacesForAlgorithm(item.algorithm));
   }
   if (item.stage === 'F2L') {
@@ -521,21 +637,56 @@ export function formatTime(ms) {
   return minutes > 0 ? `${minutes}:${seconds}.${cs}` : `${totalSeconds}.${cs}`;
 }
 
-export function trimmedAverage(values) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const counted = sorted.length >= 5 ? sorted.slice(1, -1) : sorted;
+export const AO5_SIZE = 5;
+
+// Ao5 — строго среднее пяти последних сборок без лучшей и худшей.
+// Пока сборок меньше пяти, значения нет: подменять Ao5 средним одной-четырёх
+// попыток нельзя, иначе показатель выдаёт себя за то, чем не является.
+export function averageOfFive(values) {
+  const times = Array.isArray(values)
+    ? values.filter(value => Number.isFinite(value) && value > 0)
+    : [];
+  if (times.length < AO5_SIZE) return null;
+  const counted = [...times.slice(0, AO5_SIZE)].sort((a, b) => a - b).slice(1, -1);
   return counted.reduce((sum, value) => sum + value, 0) / counted.length;
+}
+
+// Лучшее Ao5 за всю историю: минимальное «усечённое» среднее по скользящему
+// окну из пяти подряд идущих сборок (values[0] — самая свежая). Нужно, чтобы
+// в статистике был показатель, не зависящий от того, сколько сборок сделано
+// после рекорда.
+export function bestAverageOf(values, size = AO5_SIZE) {
+  const times = Array.isArray(values)
+    ? values.filter(value => Number.isFinite(value) && value > 0)
+    : [];
+  if (size < 3 || times.length < size) return null;
+  let best = Infinity;
+  for (let start = 0; start + size <= times.length; start++) {
+    const group = times.slice(start, start + size).sort((a, b) => a - b);
+    const trimmed = group.slice(1, -1);
+    const mean = trimmed.reduce((sum, value) => sum + value, 0) / trimmed.length;
+    if (mean < best) best = mean;
+  }
+  return Number.isFinite(best) ? best : null;
 }
 
 export function randomScramble(random = Math.random) {
   const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
   const suffixes = ['', "'", '2'];
+  // Берём элемент по индексу из диапазона [0, list.length - 1]. Если источник
+  // случайности «залип» (постоянное значение), мы всё равно получаем валидный
+  // элемент и никогда не уходим в бесконечный цикл подбора.
+  const pick = list => {
+    const value = random();
+    const index = Number.isFinite(value) ? Math.floor(value * list.length) : 0;
+    return list[Math.min(Math.max(index, 0), list.length - 1)];
+  };
   const moves = [];
-  while (moves.length < 20) {
-    const face = faces[Math.floor(random() * faces.length)];
-    if (moves.at(-1)?.[0] === face) continue;
-    moves.push(face + suffixes[Math.floor(random() * suffixes.length)]);
+  let previousFace = '';
+  for (let index = 0; index < 20; index++) {
+    const face = pick(faces.filter(faceName => faceName !== previousFace));
+    moves.push(face + pick(suffixes));
+    previousFace = face;
   }
   return moves.join(' ');
 }
@@ -567,14 +718,15 @@ const ollNameByMask = {"000010000|010111010111":"Точка (Пуля / Взлё
 export function caseDisplayName(item) {
   if (item.stage === 'F2L') return `F2L ${item.caseId}`;
   if (item.stage === 'OLL') {
-    let label = null;
-    if (item.algorithm) {
+    // Собственное название из источника (например, «Буква W» у OLL 57) главнее
+    // вычисленного по форме: так карточка совпадает с книгой, а разные случаи
+    // с одинаковой формой не получают одинаковый заголовок.
+    const hasCustomTitle = item.title && !/^OLL\s+\d+$/i.test(item.title.trim());
+    let label = hasCustomTitle ? item.title : null;
+    if (!label && item.algorithm) {
       try { label = ollNameByMask[ollCanonicalMaskKey(item.algorithm)] || null; } catch {}
     }
-    if (!label) {
-      const hasCustomTitle = item.title && !/^OLL\s+\d+$/i.test(item.title.trim());
-      label = hasCustomTitle ? item.title : (caseGroupLabels[item.group] ?? item.group);
-    }
+    if (!label) label = caseGroupLabels[item.group] ?? item.group;
     return `OLL ${item.caseId} · ${label}`;
   }
   if (item.stage === 'PLL') {

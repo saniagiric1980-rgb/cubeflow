@@ -4,8 +4,9 @@
 // Совместим с исходным logic.mjs
 // ============================================================
 
+// three.js лежит в репозитории (vendor/three), внешний CDN не требуется.
 import * as THREE from
-  'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+  './vendor/three/three.module.js';
 
 import {
   CUBE_COLORS,
@@ -19,7 +20,7 @@ import {
   shouldAnimateCubelet,
   solvedCubeState,
   stateToFaces
-} from './logic.mjs';
+} from './logic.mjs?v=20261221k';
 
 
 // ============================================================
@@ -105,7 +106,7 @@ const SETTINGS = {
 
   showCenterMarks: true,
 
-  debug: true
+  debug: false
 
 };
 
@@ -269,6 +270,20 @@ function isManualOLL57(algorithmCase) {
 
 }
 
+
+// Склонение слова «ход» для подзаголовка: «1 ход», «3 хода», «5 ходов».
+function movesWord(count) {
+  const lastTwo = count % 100;
+
+  const last = count % 10;
+
+  if (last === 1 && lastTwo !== 11) return 'ход';
+
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'хода';
+
+  return 'ходов';
+
+}
 
 function getViewerAlgorithm(algorithmCase) {
 
@@ -690,31 +705,23 @@ function getMaterial(color) {
 
     roughness:
 
-      isWhite ? 0.22 :
+      isWhite ? 0.52 :
 
-      isMuted ? 0.78 :
+      isMuted ? 0.82 :
 
-      isInner ? 0.85 :
+      isInner ? 0.9 :
 
-      0.3,
+      0.45,
 
     metalness: 0.03,
 
     emissive:
 
-      isWhite ? '#ffffff' :
-
-      (isMuted || isInner) ? '#000000' :
-
-      color,
+      (isWhite || isMuted || isInner) ? '#000000' : color,
 
     emissiveIntensity:
 
-      isWhite ? 0.3 :
-
-      (isMuted || isInner) ? 0 :
-
-      0.06
+      (isWhite || isMuted || isInner) ? 0 : 0.04
 
   });
 
@@ -2217,9 +2224,9 @@ function createLights() {
 
     '#ffffff',
 
-    '#eef2f7',
+    '#e7edf6',
 
-    2.1
+    1.3
 
   );
 
@@ -2229,7 +2236,7 @@ function createLights() {
 
     '#ffffff',
 
-    2.4
+    1.7
 
   );
 
@@ -2241,7 +2248,7 @@ function createLights() {
 
     '#d8e6ff',
 
-    1.1
+    0.65
 
   );
 
@@ -2253,7 +2260,7 @@ function createLights() {
 
     '#ffffff',
 
-    1.4
+    0.55
 
   );
 
@@ -2496,8 +2503,6 @@ function initializeViewer() {
 
     alpha: true,
 
-    preserveDrawingBuffer: true,
-
     powerPreference: 'high-performance'
 
   });
@@ -2515,6 +2520,12 @@ function initializeViewer() {
   );
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  // Без тонмаппинга яркие грани «выжигались» в белый; ACES мягко сжимает
+  // светлые участки, поэтому жёлтая и белая грани читаются как цвет, а не как засвет.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  renderer.toneMappingExposure = 1.05;
 
   renderer.setClearColor(0x000000, 0);
 
@@ -2694,7 +2705,7 @@ export function openCubeViewer(algorithmCase) {
 
       subtitle.textContent =
 
-        `№ ${item.caseId} · ${tokens.length} ходов`;
+        `№ ${item.caseId} · ${tokens.length} ${movesWord(tokens.length)}`;
 
     }
 
@@ -2753,11 +2764,18 @@ export function openCubeViewer(algorithmCase) {
 
     }
 
-    if (dialog && !dialog.open) {
+    // Браузер без <dialog> или сломанный WebGL: показывать модальное окно
 
-      dialog.showModal();
+    // нечем, поэтому просто выходим — падать внутри catch нельзя.
+    try {
 
-    }
+      if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
+
+        dialog.showModal();
+
+      }
+
+    } catch {}
 
   }
 
