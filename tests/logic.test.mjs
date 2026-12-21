@@ -6,14 +6,14 @@ import {
   caseDisplayName,
   createCubeDiagram,
   cubeFacesForAlgorithm,
+  averageOfFive,
   formatTime,
   invertAlgorithm,
   moveParameters,
   parseAlgorithm,
   randomScramble,
   shouldAnimateCubelet,
-  solvedCubeState,
-  trimmedAverage
+  solvedCubeState
 } from '../logic.mjs';
 
 test('formatTime displays hundredths and switches to minute notation', () => {
@@ -23,10 +23,18 @@ test('formatTime displays hundredths and switches to minute notation', () => {
   assert.equal(formatTime(-1), '—');
 });
 
-test('trimmedAverage uses arithmetic mean until five solves, then drops one high and low', () => {
-  assert.equal(trimmedAverage([]), null);
-  assert.equal(trimmedAverage([12000, 15000, 18000]), 15000);
-  assert.equal(trimmedAverage([10000, 11000, 12000, 13000, 60000]), 12000);
+test('averageOfFive exists only from five solves and drops one high and one low', () => {
+  // Меньше пяти сборок — это не Ao5: значения нет.
+  assert.equal(averageOfFive([]), null);
+  assert.equal(averageOfFive([12000]), null);
+  assert.equal(averageOfFive([12000, 15000, 18000, 20000]), null);
+  // Ровно пять: среднее трёх средних.
+  assert.equal(averageOfFive([10000, 11000, 12000, 13000, 60000]), 12000);
+  // Больше пяти: берутся только первые пять (они же последние сборки).
+  assert.equal(averageOfFive([10000, 11000, 12000, 13000, 60000, 9000]), 12000);
+  // Некорректные значения отбрасываются и не подменяют Ao5.
+  assert.equal(averageOfFive([10000, 11000, 12000, 13000, NaN]), null);
+  assert.equal(averageOfFive('nope'), null);
 });
 
 test('randomScramble creates 20 legal-looking turns and never repeats a face consecutively', () => {

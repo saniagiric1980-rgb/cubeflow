@@ -278,3 +278,7 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
 .cube-viewer-moves button.viewer-move:hover{border-color:rgba(197,255,61,.65)}
 .cube-viewer-moves button.viewer-move.is-current{border-color:var(--lime);background:var(--lime);color:#171322;font-weight:700}
 .cube-viewer-moves button.viewer-move.is-done{border-color:rgba(53,200,117,.48);background:rgba(53,200,117,.18);color:#9bf0be}
+
+/* Подсказка под показателем Ao5 */
+.stat-hint{display:block;margin-top:3px;color:#7e778b;font:7px var(--font-mono);letter-spacing:.05em}
+.stat-hint[hidden]{display:none}

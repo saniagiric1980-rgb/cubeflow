@@ -7,7 +7,7 @@ const stages = {
 
 import { algorithms } from './data/cfop-algorithms.mjs';
 
-import { caseDisplayName, createCubeDiagram, formatTime, randomScramble, trimmedAverage } from './logic.mjs';
+import { AO5_SIZE, averageOfFive, caseDisplayName, createCubeDiagram, formatTime, randomScramble } from './logic.mjs';
 
 // 3D-просмотрщик (three.js) подключается лениво: если его модуль не загрузился,
 // каталог, поиск и таймер продолжают работать.
@@ -260,10 +260,27 @@ function releaseSpace() {
   else if (timerState === 'ready') setTimerState('idle');
   armed = false;
 }
+// Склонение слова «сборка» для подсказки «до Ao5 ещё N …».
+function solveWord(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (last === 1 && lastTwo !== 11) return 'сборка';
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'сборки';
+  return 'сборок';
+}
 function renderStats() {
   $('#attempt-count').textContent = String(attempts.length);
   $('#best-time').textContent = attempts.length ? formatTime(Math.min(...attempts.map(item => item.time))) : '—';
-  $('#avg-time').textContent = attempts.length ? formatTime(trimmedAverage(attempts.slice(0, 5).map(item => item.time))) : '—';
+  // Ao5 существует только начиная с пятой сборки; до этого показываем прочерк
+  // и подсказку, сколько попыток не хватает.
+  const ao5 = averageOfFive(attempts.slice(0, AO5_SIZE).map(item => item.time));
+  $('#avg-time').textContent = ao5 === null ? '—' : formatTime(ao5);
+  const hint = $('#avg-hint');
+  if (hint) {
+    const missing = Math.max(0, AO5_SIZE - attempts.length);
+    hint.textContent = missing ? `до Ao5 ещё ${missing} ${solveWord(missing)}` : '';
+    hint.hidden = missing === 0;
+  }
   renderHistory();
   renderChart();
 }

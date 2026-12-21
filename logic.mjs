@@ -521,10 +521,17 @@ export function formatTime(ms) {
   return minutes > 0 ? `${minutes}:${seconds}.${cs}` : `${totalSeconds}.${cs}`;
 }
 
-export function trimmedAverage(values) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const counted = sorted.length >= 5 ? sorted.slice(1, -1) : sorted;
+export const AO5_SIZE = 5;
+
+// Ao5 — строго среднее пяти последних сборок без лучшей и худшей.
+// Пока сборок меньше пяти, значения нет: подменять Ao5 средним одной-четырёх
+// попыток нельзя, иначе показатель выдаёт себя за то, чем не является.
+export function averageOfFive(values) {
+  const times = Array.isArray(values)
+    ? values.filter(value => Number.isFinite(value) && value > 0)
+    : [];
+  if (times.length < AO5_SIZE) return null;
+  const counted = [...times.slice(0, AO5_SIZE)].sort((a, b) => a - b).slice(1, -1);
   return counted.reduce((sum, value) => sum + value, 0) / counted.length;
 }
 
