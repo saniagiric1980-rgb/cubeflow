@@ -15,7 +15,7 @@ function versionsIn(source) {
 }
 
 test('все ссылки на статику используют одну версию ?v=', () => {
-  const files = ['index.html', 'app.js', 'cube-viewer.js'];
+  const files = ['index.html', 'app.js', 'cube-viewer.js', '404.html', 'guides.html', 'about.html', 'privacy.html'];
   const found = new Map();
   for (const file of files) {
     for (const version of versionsIn(read(file))) found.set(`${file}:${version}`, version);

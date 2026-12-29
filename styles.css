@@ -422,3 +422,72 @@ body[data-page] h3{font-size:26px!important;line-height:1.25!important}
 @media print{
   .cross-block{display:none!important}
 }
+
+/* --- Статические страницы: о проекте, гайды, политика конфиденциальности --- */
+.doc{max-width:860px;padding:58px 0 84px}
+.doc-title{margin:22px 0 0;font:600 clamp(32px,4.4vw,52px)/1.14 var(--font-display);letter-spacing:-.06em}
+.doc-meta{margin:16px 0 0;color:#8f889d;font:9.5px var(--font-mono);letter-spacing:.06em}
+.doc-meta a{color:var(--lime)}
+.doc-lead{margin:26px 0 0;color:#c2bbcf;font-size:15px;line-height:1.85}
+.doc-toc{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.022)}
+.doc-toc a{font:10px var(--font-mono);letter-spacing:.04em;color:#b8b1c6;padding:6px 10px;border:1px solid var(--line);border-radius:4px;transition:.18s}
+.doc-toc a:hover{color:var(--lime);border-color:rgba(197,255,61,.4)}
+.doc-section{margin-top:42px;scroll-margin-top:96px}
+.doc h2{font:600 clamp(22px,2.6vw,29px)/1.25 var(--font-display);letter-spacing:-.04em;margin:0 0 14px}
+.doc p{margin:0 0 14px;color:#c2bbcf;font-size:14.5px;line-height:1.85}
+.doc strong{color:#f5f1ff;font-weight:600}
+.doc em{color:#ddd6e9}
+.doc a{color:var(--lime);text-decoration:underline;text-decoration-color:rgba(197,255,61,.35);text-underline-offset:2px}
+.doc a:hover{text-decoration-color:currentColor}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:21px;color:#c2bbcf;font-size:14.5px;line-height:1.8}
+.doc li{margin-bottom:9px}
+.doc li::marker{color:var(--lime)}
+.doc-code{font:11px var(--font-mono);padding:2px 6px;border-radius:3px;background:rgba(255,255,255,.06);color:#f0ecf8;white-space:nowrap}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:10px;padding-left:0;list-style:none}
+.doc-grid li{margin:0;padding:13px 15px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.02);font-size:13px;line-height:1.7}
+.doc-table{width:100%;border-collapse:collapse;margin:6px 0 18px;font-size:13px}
+.doc-table th{text-align:left;font:500 9px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#8f889d;padding:8px 10px;border-bottom:1px solid var(--line)}
+.doc-table td{padding:10px;border-bottom:1px solid rgba(238,231,255,.055);color:#c2bbcf;line-height:1.7;vertical-align:top}
+.doc-table td:first-child{white-space:nowrap;width:34%}
+.doc-note{margin-top:42px;padding:16px 18px;border:1px solid rgba(197,255,61,.2);border-radius:5px;background:linear-gradient(105deg,rgba(197,255,61,.06),rgba(168,140,255,.03));color:#c9c3d4;font-size:13px;line-height:1.8}
+.doc-cta{margin-top:48px;padding:26px 24px;border:1px solid var(--line);border-radius:7px;background:radial-gradient(ellipse at 12% 0%,rgba(168,140,255,.12),transparent 60%),rgba(255,255,255,.02)}
+.doc-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:18px 0 0}
+.doc-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;min-height:92px;padding-block:22px;border-top:1px solid var(--line);font:8px var(--font-mono);letter-spacing:.09em;color:#8f889d;text-transform:uppercase}
+.doc-footer-links{display:flex;flex-wrap:wrap;gap:16px}
+.doc-footer-links a{color:#b8b1c6;letter-spacing:.06em;transition:color .18s}
+.doc-footer-links a:hover,.doc-footer-links a[aria-current=page]{color:var(--lime)}
+
+/* Служебные ссылки в подвале главной страницы. */
+.footer-links{display:flex;flex-wrap:wrap;gap:14px}
+.footer-links a{color:#b8b1c6;transition:color .18s}
+.footer-links a:hover{color:var(--lime)}
+
+/* Плашка о cookie и рекламе. Не блокирует чтение: сидит внизу, закрывается одним нажатием. */
+.consent{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:70;width:min(760px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 16px;border:1px solid rgba(238,231,255,.14);border-radius:6px;background:rgba(27,20,43,.97);backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.consent[hidden]{display:none}
+.consent p{margin:0;flex:1 1 320px;color:#c2bbcf;font-size:12px;line-height:1.7}
+.consent a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
+.consent-button{flex:0 0 auto;min-height:38px;padding:0 18px;border:1px solid rgba(197,255,61,.4);border-radius:4px;background:rgba(197,255,61,.1);color:var(--lime);font:500 11px var(--font-mono);letter-spacing:.06em;cursor:pointer;transition:.18s}
+.consent-button:hover{background:rgba(197,255,61,.18)}
+
+/* Рекламные контейнеры Google: не даём им ломать сетку и не показываем в печати. */
+ins.adsbygoogle{display:block;margin:0 auto;max-width:100%}
+
+@media(max-width:680px){
+  .doc{padding:40px 0 60px}
+  .doc-lead{font-size:14px}
+  .doc p,.doc ul,.doc ol{font-size:13.5px}
+  .doc-toc{gap:6px;padding:11px}
+  .doc-toc a{font-size:9px;padding:5px 8px}
+  .doc-table{font-size:12px}
+  .doc-table td:first-child{width:38%}
+  .doc-footer{font-size:7.5px;gap:12px}
+  .doc-grid{grid-template-columns:1fr}
+  .footer-links{grid-column:1/-1;justify-self:start;font-size:8px;gap:10px}
+  .consent{bottom:10px;padding:12px}
+  .consent p{font-size:11px}
+}
+@media print{
+  .doc-toc,.consent,.doc-actions,.footer-links{display:none}
+  .doc-section{break-inside:avoid}
+}

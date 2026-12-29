@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160f24">
+  <meta name="description" content="О проекте CubeFlow: бесплатный тренажёр CFOP с полным каталогом F2L, OLL и PLL, схемами креста и таймером. Кто и зачем его делает, откуда алгоритмы и как связаться.">
+  <meta name="google-adsense-account" content="ca-pub-5483611333393248">
+  <link rel="canonical" href="https://cubeflow-lake.vercel.app/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CubeFlow">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="О проекте CubeFlow — тренажёр CFOP 3×3">
+  <meta property="og:description" content="Зачем сделан CubeFlow, что внутри и откуда взялись алгоритмы.">
+  <meta property="og:url" content="https://cubeflow-lake.vercel.app/about.html">
+  <meta property="og:image" content="https://cubeflow-lake.vercel.app/assets/og-cover.png">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5483611333393248" crossorigin="anonymous"></script>
+  <title>О проекте CubeFlow — тренажёр CFOP для кубика Рубика 3×3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261221l">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script defer src="./consent.js?v=20261221l"></script>
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Перейти к содержимому</a>
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CubeFlow — на главную">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">cube<span>flow</span><b>®</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Навигация по сайту">
+      <a href="./">Тренажёр</a>
+      <a href="./guides.html">Гайды</a>
+      <a href="./about.html" aria-current="page">О проекте</a>
+      <a href="./privacy.html">Приватность</a>
+    </nav>
+    <a class="nav-cta" href="./#timer"><span class="live-dot"></span> К тренировке <span class="arrow">↗</span></a>
+  </header>
+
+  <main class="doc page-shell" id="doc-content">
+    <div class="eyebrow"><span class="section-index">ABOUT</span> О ПРОЕКТЕ</div>
+    <h1 class="doc-title">Тренажёр, а не шпаргалка<span class="title-dot">.</span></h1>
+    <p class="doc-meta">Обновлено 21 декабря 2026 · бесплатно, без регистрации, без установки</p>
+
+    <p class="doc-lead">CubeFlow — это одна страница, на которой сходится всё, что нужно для перехода с послойной сборки на метод CFOP: каталог всех случаев F2L, OLL и PLL со схемами, разбор креста по шагам и таймер, который считает не только время, но и стабильность.</p>
+
+    <section class="doc-section" id="why">
+      <h2>Зачем это сделано</h2>
+      <p>Алгоритмы CFOP легко найти — они разбросаны по форумам, PDF-шпаргалкам и видео. Сложность не в том, чтобы найти формулу, а в том, чтобы понять, <em>к какому случаю</em> она относится и как её отрабатывать. Поэтому здесь каждый случай — это карточка: номер, название, схема того, что вы видите на кубике, формула и кнопка «проиграть в 3D». Формулу можно скопировать одним нажатием, чтобы вставить в свой конспект.</p>
+      <p>Второй принцип — ничего лишнего. Нет аккаунтов, подписок, рассылок и «премиум-случаев». Открыли страницу — тренируетесь; закрыли — сайт не помнит о вас ничего, кроме истории попыток в вашем же браузере.</p>
+    </section>
+
+    <section class="doc-section" id="inside">
+      <h2>Что внутри</h2>
+      <ul class="doc-grid">
+        <li><strong>41 случай F2L</strong> — первая пара: угловое ребро уже в нижнем слое, развёрнуто, разделено, стоит в чужих слотах.</li>
+        <li><strong>57 случаев OLL</strong> — ориентация верхнего слоя: крест, «рыбка», «молот», точки и все остальные формы.</li>
+        <li><strong>21 случай PLL</strong> — перестановка последнего слоя: от простого «уголка» до G-perm.</li>
+        <li><strong>Этап креста</strong> — девять основных позиций с подсказками: ромашка, ребро над слотом, ребро белым вбок, застрявшее между слоями ребро.</li>
+        <li><strong>3D-просмотр</strong> — любая позиция проигрывается по ходам, с перемоткой и вращением кубика мышью.</li>
+        <li><strong>Таймер</strong> — 15 секунд инспекции, среднее по пяти попыткам, лучший результат сессии, история с раскраской по чистоте сборки.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="sources">
+      <h2>Откуда алгоритмы</h2>
+      <p>Каталог F2L, OLL и PLL приведён по классической книжной подборке методов Фридриха: формулы и нумерация сохранены как в источнике, без «улучшений на глаз». Если в источнике встречались расхождения (например, два случая, которые фактически совпадают), они остались как есть — так проще сверяться с книгой и с привычными шпаргалками. У каждого случая есть отдельная схема, построенная вычислителем кубика, а не нарисованная вручную, поэтому картинка всегда соответствует состоянию, из которого стартует формула.</p>
+      <p>Разбор креста — авторский: это не часть книжного каталога, а подводка к нему, потому что именно на кресте новички теряют больше всего времени.</p>
+    </section>
+
+    <section class="doc-section" id="how-to-use">
+      <h2>Как этим пользоваться</h2>
+      <ol>
+        <li>Пролистайте <a href="./#method">четыре шага метода</a> — это карта того, что вообще происходит в сборке.</li>
+        <li>Начните с креста: девять позиций закрывают почти все ситуации, которые встречаются в реальных скрамблах.</li>
+        <li>Переходите к F2L — сначала к простым случаям (пара уже собрана, ребро в верхнем слое), потом к «неудобным».</li>
+        <li>OLL и PLL учите блоками по 3–5 случаев: «крест», «рыбка», «молот», уголки. Учить 57 формул за один вечер бессмысленно.</li>
+        <li>Замеряйте: таймер считает среднее по пяти (ao5) — это честнее, чем одиночный рекорд, потому что сглаживает случайность.</li>
+      </ol>
+      <p>Подробнее о порядке обучения, нотации и тренировке — на странице <a href="./guides.html">гайдов</a>.</p>
+    </section>
+
+    <section class="doc-section" id="ads-note">
+      <h2>Почему на сайте реклама</h2>
+      <p>Проект бесплатный и без регистрации: хостинг, домен и время на разбор случаев ничем не оплачиваются, поэтому на страницах показывается реклама Google AdSense. Рекламные блоки не встроены в кнопки и не маскируются под элементы управления — их можно отличить сразу. Что именно хранится в браузере и как отказаться от персонализации, описано в <a href="./privacy.html">политике конфиденциальности</a>.</p>
+    </section>
+
+    <section class="doc-section" id="contact">
+      <h2>Связь и ошибки</h2>
+      <p>Сайт открытый: исходники и история изменений лежат в <a href="https://github.com/saniagiric1980-rgb/cubeflow" rel="noopener" target="_blank">репозитории CubeFlow на GitHub</a>. Туда можно написать, если нашли опечатку в формуле, случай со сломанной схемой или просто хотите предложить улучшение. Ошибки в алгоритмах правятся в первую очередь — на них учатся люди.</p>
+    </section>
+
+    <p class="doc-note">Кубик Рубика 3×3 собирается в среднем за 60–90 секунд послойным методом и за 30–40 секунд методом CFOP после месяца регулярных тренировок. Никакой магии: только повторение и понимание, что происходит на каждом шаге.</p>
+  </main>
+
+  <footer class="doc-footer page-shell">
+    <a class="brand footer-brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">cube<span>flow</span><b>®</b></span></a>
+    <nav class="doc-footer-links" aria-label="Ссылки в подвале">
+      <a href="./#algorithms">Алгоритмы</a>
+      <a href="./guides.html">Гайды</a>
+      <a href="./about.html" aria-current="page">О проекте</a>
+      <a href="./privacy.html">Приватность</a>
+      <a href="https://github.com/saniagiric1980-rgb/cubeflow" rel="noopener" target="_blank">GitHub</a>
+    </nav>
+    <span class="footer-year">© 2026 CUBEFLOW</span>
+  </footer>
+
+  <aside class="consent" id="consent" role="note" aria-label="Уведомление о cookie" hidden>
+    <p>CubeFlow хранит историю попыток в вашем браузере, а для показа рекламы использует Google AdSense и его cookie. Подробности — в <a href="./privacy.html">политике конфиденциальности</a>.</p>
+    <button class="consent-button" type="button" data-consent-action="accept">Понятно</button>
+  </aside>
+</body>
+</html>

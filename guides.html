@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160f24">
+  <meta name="description" content="Гайд по CFOP для кубика Рубика 3×3: порядок изучения, нотация ходов, как читать схемы F2L, OLL, PLL и креста, как учить формулы и как тренироваться по ao5.">
+  <meta name="google-adsense-account" content="ca-pub-5483611333393248">
+  <link rel="canonical" href="https://cubeflow-lake.vercel.app/guides.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CubeFlow">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Как учить CFOP: порядок, нотация, схемы и тренировка">
+  <meta property="og:description" content="Практический гайд: с чего начать переход на CFOP, как читать формулы и схемы, как учить по одной формуле и как измерять прогресс.">
+  <meta property="og:url" content="https://cubeflow-lake.vercel.app/guides.html">
+  <meta property="og:image" content="https://cubeflow-lake.vercel.app/assets/og-cover.png">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5483611333393248" crossorigin="anonymous"></script>
+  <title>Как учить CFOP: порядок изучения, нотация и тренировка — CubeFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261221l">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script defer src="./consent.js?v=20261221l"></script>
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Перейти к содержимому</a>
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CubeFlow — на главную">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">cube<span>flow</span><b>®</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Навигация по сайту">
+      <a href="./">Тренажёр</a>
+      <a href="./guides.html" aria-current="page">Гайды</a>
+      <a href="./about.html">О проекте</a>
+      <a href="./privacy.html">Приватность</a>
+    </nav>
+    <a class="nav-cta" href="./#timer"><span class="live-dot"></span> К тренировке <span class="arrow">↗</span></a>
+  </header>
+
+  <main class="doc page-shell" id="doc-content">
+    <div class="eyebrow"><span class="section-index">GUIDE</span> ПРАКТИКА, А НЕ ТЕОРИЯ</div>
+    <h1 class="doc-title">Как учить CFOP и не бросить на третьей формуле<span class="title-dot">.</span></h1>
+    <p class="doc-meta">Обновлено 21 декабря 2026 · чтение 8 минут · для тех, кто уже собирает кубик послойно</p>
+
+    <p class="doc-lead">Метод CFOP изучают не «вообще», а по шагам: крест, пара, ориентация верхнего слоя, перестановка. Проблема не в количестве формул — их 119, а в порядке, в котором они попадают в руки. Ниже — порядок, нотация, чтение схем и тренировочный цикл, который работает.</p>
+
+    <nav class="doc-toc" aria-label="Содержание гайда">
+      <a href="#order">Порядок изучения</a>
+      <a href="#notation">Нотация</a>
+      <a href="#diagrams">Как читать схемы</a>
+      <a href="#learn">Как учить одну формулу</a>
+      <a href="#train">Тренировка и замеры</a>
+      <a href="#mistakes">Частые ошибки</a>
+    </nav>
+
+    <section class="doc-section" id="order">
+      <h2>1. Порядок изучения</h2>
+      <p>Классический путь выглядит так, и отступать от него стоит только осознанно:</p>
+      <ol>
+        <li><strong>Крест — до автоматизма.</strong> Цель: собирать крест за 2–4 секунды, не глядя на таймер. Пока крест занимает десять секунд с раздумьями, остальное не имеет смысла: вы будете терять на первом же шаге больше, чем экономить на последнем.</li>
+        <li><strong>F2L — самая долгая часть.</strong> Четыре пары, каждая из 3–4 ходов в идеале. Начинать с простых случаев: пара уже собрана и стоит в верхнем слое, ребро и уголок рядом. «Неудобные» случаи (разделённая пара, детали в чужих слотах) — вторая волна.</li>
+        <li><strong>OLL — блоками.</strong> Сначала девять-десять случаев, которые встречаются чаще всего: крест собран (7 случаев), «рыбка», «молот», «пуля». Полный набор из 57 — это уже вторая-третья сотня сборок.</li>
+        <li><strong>PLL — после OLL.</strong> Начинать с простых перестановок: уголки (A-perm), рёбра (U-perm), затем T, J, Y. G-perm и N-perm оставьте на потом: их учат, когда остальное уже не требует внимания.</li>
+      </ol>
+      <p>Реалистичные сроки при 20 минутах в день: крест — неделя, F2L — месяц-два, OLL блоками — месяц, PLL — месяц. Сайт помогает тем, что все случаи лежат рядом и каждый можно проиграть в 3D, а не искать по десяти видео.</p>
+    </section>
+
+    <section class="doc-section" id="notation">
+      <h2>2. Нотация: как читать формулу</h2>
+      <p>Формула — это последовательность поворотов граней. Каждая буква означает грань, которая поворачивается на 90° по часовой стрелке, если смотреть прямо на неё.</p>
+      <table class="doc-table">
+        <thead><tr><th>Запись</th><th>Что делать</th></tr></thead>
+        <tbody>
+          <tr><td><span class="doc-code">R</span>, <span class="doc-code">L</span>, <span class="doc-code">U</span>, <span class="doc-code">D</span>, <span class="doc-code">F</span>, <span class="doc-code">B</span></td><td>Правая, левая, верхняя, нижняя, передняя, задняя грань — 90° по часовой.</td></tr>
+          <tr><td><span class="doc-code">R'</span></td><td>То же, но против часовой. Штрих — это «обратный» поворот, а не «вправо».</td></tr>
+          <tr><td><span class="doc-code">R2</span></td><td>180°. Направление не важно: два поворота в любую сторону дают одно и то же.</td></tr>
+          <tr><td><span class="doc-code">r</span>, <span class="doc-code">l</span>, <span class="doc-code">u</span></td><td>Двойной поворот: грань вместе со средним слоем. Иногда записывают как <span class="doc-code">Rw</span>.</td></tr>
+          <tr><td><span class="doc-code">M</span>, <span class="doc-code">E</span>, <span class="doc-code">S</span></td><td>Средние слои: между L и R, между U и D, между F и B. Направление — как у L, D и F соответственно.</td></tr>
+          <tr><td><span class="doc-code">x</span>, <span class="doc-code">y</span>, <span class="doc-code">z</span></td><td>Поворот всего кубика в руках, без изменения состояния: как R, U, F.</td></tr>
+        </tbody>
+      </table>
+      <p>Две вещи, которые ломают обучение чаще всего. Первая: штрих путают с направлением — «R'» это не «повернуть влево», а «повернуть правую грань против часовой, глядя на неё». Вторая: вращения <span class="doc-code">x</span>, <span class="doc-code">y</span>, <span class="doc-code">z</span> в формулах со схем — это поворот кубика, а не грани; если крутить их как грань, всё разваливается. На сайте весь разбор идёт без перехватов: кубик стоит на месте, крутятся только слои.</p>
+    </section>
+
+    <section class="doc-section" id="diagrams">
+      <h2>3. Как читать схемы на сайте</h2>
+      <p>У каждого случая своя схема, и она строится вычислителем: не «нарисовано примерно», а именно то состояние, из которого стартует формула.</p>
+      <ul>
+        <li><strong>F2L.</strong> Изометрия: видно верхнюю, переднюю и правую грани. Пара, которую надо собрать, подсвечена цветом, остальное приглушено — на остальные наклейки смотреть не нужно, они не часть случая.</li>
+        <li><strong>OLL и PLL.</strong> Вид сверху: девять клеток верхней грани плюс полоски боковых граней. Жёлтый — цвет верхнего слоя; серые клетки означают «здесь неважно, что стоит». У OLL важна форма жёлтой фигуры, у PLL — расположение готовых блоков.</li>
+        <li><strong>Крест.</strong> Тоже вид сверху, но цветом остаются только наклейки четырёх белых рёбер: белые клетки — рёбра, которые уже на месте, полоски по краям — их боковые наклейки. Три ряда полос означают три этажа: верхний слой, застрявшие между слоями рёбра и уже стоящие внизу.</li>
+      </ul>
+      <p>Если схема всё ещё не читается — нажмите <strong>3D</strong> на карточке. Кубик встанет в исходную позицию, и решение можно проиграть по одному ходу, останавливаясь и повторяя за ним. Это честнее, чем разбирать плоскую картинку: то, что на схеме выглядит одинаково, в объёме оказывается разными случаями.</p>
+    </section>
+
+    <section class="doc-section" id="learn">
+      <h2>4. Как учить одну формулу</h2>
+      <p>Порядок, который экономит недели:</p>
+      <ol>
+        <li><strong>Разберите на куски.</strong> Почти любая формула — это два-три знакомых триггера. «Сексуальный ход» <span class="doc-code">R U R' U'</span> и «молот» <span class="doc-code">R' F R F'</span> встречаются внутри десятков случаев. Учить не 12 ходов, а три куска по 4 — в разы легче.</li>
+        <li><strong>Сделайте 20 повторов медленно.</strong> Без спешки, следя за пальцами. Медленно и правильно — быстрее, чем быстро и с ошибками.</li>
+        <li><strong>Закройте формулу и повторите по памяти.</strong> Если не получается — вернитесь к шагу 2, а не подглядывайте каждый ход.</li>
+        <li><strong>Найдите случай в случайном скрамбле.</strong> Соберите кубик, перемешайте, дойдите до нужного этапа — и примените формулу. Навык «узнать случай» важнее навыка «прокрутить формулу».</li>
+        <li><strong>Через день вернитесь.</strong> Проверка на следующий день показывает, осталось ли знание. Формулы, выученные в один вечер и не повторённые, исчезают за неделю.</li>
+      </ol>
+      <p>На сайте кнопка копирования на карточке кладёт формулу в буфер обмена вместе с номером случая — удобно вести свой конспект в заметках.</p>
+    </section>
+
+    <section class="doc-section" id="train">
+      <h2>5. Тренировка и замеры</h2>
+      <p>Одиночный рекорд — плохой показатель: он зависит от удачного скрамбла. Смотрите на <strong>ao5</strong> — среднее пяти последних сборок без лучшей и худшей. Оно сглаживает случайность и показывает реальный уровень.</p>
+      <ul>
+        <li><strong>Инспекция — 15 секунд.</strong> Этого достаточно, чтобы найти крест и спланировать первую пару. Дольше — уже не инспекция.</li>
+        <li><strong>Серия из 12 попыток</strong> даёт первое осмысленное среднее. Смотрите не на минимум, а на разброс: если разница между лучшей и худшей больше 10 секунд, вы ещё не стабилизировали метод.</li>
+        <li><strong>Помечайте грязные сборки.</strong> Сбился, подсмотрел, отвлёкся — отметьте попытку как грязную, иначе среднее перестанет что-то значить.</li>
+        <li><strong>Тренируйте по частям.</strong> Отдельная сессия только на F2L, отдельная только на PLL. Сборка целиком хороша для замеров, но плохо учит отдельный этап.</li>
+      </ul>
+      <p>Таймер на сайте считает ao5, лучший результат сессии и показывает историю попыток. История хранится только в вашем браузере — её можно очистить одной кнопкой, и она никуда не отправляется.</p>
+    </section>
+
+    <section class="doc-section" id="mistakes">
+      <h2>6. Частые ошибки</h2>
+      <ul>
+        <li><strong>Учить PLL раньше F2L.</strong> PLL даёт секунды, F2L — десятки секунд. Начинать с конца приятно, но неэффективно.</li>
+        <li><strong>Учить 57 OLL подряд.</strong> Через двадцать случаев в голове каша. Блоками по 5 случаев с закреплением — дольше по календарю, но быстрее по результату.</li>
+        <li><strong>Крутить «на глаз».</strong> Если формула не получается, разберите её по 3D-разбору, а не повторяйте на скорость: ошибка, закреплённая сто раз, правится в сто раз дольше.</li>
+        <li><strong>Игнорировать крест.</strong> Крест за 8 секунд вместо 3 — это потерянные 5 секунд в каждой сборке, которые не отыграть на PLL.</li>
+        <li><strong>Гнаться за скоростью раньше времени.</strong> Сначала правильные движения и узнавание случаев, скорость приходит сама. Обратный порядок приводит к травмам кисти и брошенному кубику.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section doc-cta">
+      <h2>Готовы начать?</h2>
+      <p>Откройте тренажёр: там разбор четырёх шагов, все 119 случаев со схемами и таймер, который посчитает ao5 за вас.</p>
+      <p class="doc-actions"><a class="button button-lime" href="./#method">К разбору метода <span aria-hidden="true">↗</span></a> <a class="text-link" href="./#algorithms">Смотреть 119 алгоритмов <span aria-hidden="true">↓</span></a></p>
+    </section>
+  </main>
+
+  <footer class="doc-footer page-shell">
+    <a class="brand footer-brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">cube<span>flow</span><b>®</b></span></a>
+    <nav class="doc-footer-links" aria-label="Ссылки в подвале">
+      <a href="./#algorithms">Алгоритмы</a>
+      <a href="./guides.html" aria-current="page">Гайды</a>
+      <a href="./about.html">О проекте</a>
+      <a href="./privacy.html">Приватность</a>
+      <a href="https://github.com/saniagiric1980-rgb/cubeflow" rel="noopener" target="_blank">GitHub</a>
+    </nav>
+    <span class="footer-year">© 2026 CUBEFLOW</span>
+  </footer>
+
+  <aside class="consent" id="consent" role="note" aria-label="Уведомление о cookie" hidden>
+    <p>CubeFlow хранит историю попыток в вашем браузере, а для показа рекламы использует Google AdSense и его cookie. Подробности — в <a href="./privacy.html">политике конфиденциальности</a>.</p>
+    <button class="consent-button" type="button" data-consent-action="accept">Понятно</button>
+  </aside>
+</body>
+</html>

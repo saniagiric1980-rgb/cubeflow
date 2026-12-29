@@ -20,7 +20,7 @@ import {
   shouldAnimateCubelet,
   solvedCubeState,
   stateToFaces
-} from './logic.mjs?v=20261221k';
+} from './logic.mjs?v=20261221l';
 
 
 // ============================================================

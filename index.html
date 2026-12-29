@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#160f24">
   <meta name="description" content="Изучай сборку кубика Рубика 3×3 по CFOP: 41 случай F2L, 57 OLL и 21 PLL с алгоритмами и схемами. Бесплатный онлайн-таймер для спидкубинга.">
   <meta name="google-site-verification" content="DCcPjv-GfM4emZYv8rcuWhdexDp5hphIxpzaVVf0DDE">
+  <meta name="google-adsense-account" content="ca-pub-5483611333393248">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CubeFlow">
   <meta property="og:locale" content="ru_RU">
@@ -35,10 +36,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261221k">
+  <link rel="stylesheet" href="./styles.css?v=20261221l">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <script defer src="./consent.js?v=20261221l"></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Перейти к содержимому</a>
@@ -155,7 +157,7 @@
         </aside>
         <div class="algorithm-results" aria-live="polite"><span id="algorithm-result-count">41 из 119 случаев</span><span>ПОЛНЫЙ CFOP · F2L 41 / OLL 57 / PLL 21</span></div>
         <div class="algorithm-list" id="algorithm-list"></div>
-        <div class="notation-note"><span class="notation-icon">i</span><div><strong>Как читать схему и нотацию</strong><p>Кубик показывает исходное состояние, восстановленное обратным применением алгоритма к собранной модели; схема пересчитывается отдельно для каждого случая. Буква — поворот на 90° по часовой; <code>'</code> — против; <code>2</code> — на 180°. Источники наборов: <a href="https://cubequest.site/en/rubik-cube/f2l/basic/" target="_blank" rel="noreferrer">F2L</a>, <a href="https://speedcubedb.com/a/3x3/OLL" target="_blank" rel="noreferrer">OLL</a>, <a href="https://cubingcheatsheet.com/algs3x_pll.html" target="_blank" rel="noreferrer">PLL</a>.</p></div><span class="notation-faces" aria-hidden="true">R · U · F · L · D · B</span></div>
+        <div class="notation-note"><span class="notation-icon">i</span><div><strong>Как читать схему и нотацию</strong><p>Кубик показывает исходное состояние, восстановленное обратным применением алгоритма к собранной модели; схема пересчитывается отдельно для каждого случая. Буква — поворот на 90° по часовой; <code>'</code> — против; <code>2</code> — на 180°. Подробный разбор нотации и порядка изучения — в <a href="./guides.html">гайде</a>. Источники наборов: <a href="https://cubequest.site/en/rubik-cube/f2l/basic/" target="_blank" rel="noreferrer">F2L</a>, <a href="https://speedcubedb.com/a/3x3/OLL" target="_blank" rel="noreferrer">OLL</a>, <a href="https://cubingcheatsheet.com/algs3x_pll.html" target="_blank" rel="noreferrer">PLL</a>.</p></div><span class="notation-faces" aria-hidden="true">R · U · F · L · D · B</span></div>
       </div>
     </section>
     </div>
@@ -201,9 +203,13 @@
 
     </div>
 
-  <footer class="footer page-shell"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">cube<span>flow</span><b>®</b></span></a><span>СОБИРАЙ ЧИСТО. ЗАМЕРЯЙ ТОЧНО.</span><a href="#top">НАВЕРХ ↑</a><span class="footer-year">© 2026 CUBEFLOW</span></footer>
+  <footer class="footer page-shell"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">cube<span>flow</span><b>®</b></span></a><span>СОБИРАЙ ЧИСТО. ЗАМЕРЯЙ ТОЧНО.</span><nav class="footer-links" aria-label="Служебные страницы"><a href="./guides.html">Гайды</a><a href="./about.html">О проекте</a><a href="./privacy.html">Приватность</a><a href="https://github.com/saniagiric1980-rgb/cubeflow" rel="noopener" target="_blank">GitHub</a></nav><a href="#top">НАВЕРХ ↑</a><span class="footer-year">© 2026 CUBEFLOW</span></footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <aside class="consent" id="consent" role="note" aria-label="Уведомление о cookie" hidden>
+    <p>CubeFlow хранит историю попыток в вашем браузере, а для показа рекламы использует Google AdSense и его cookie. Подробности — в <a href="./privacy.html">политике конфиденциальности</a>.</p>
+    <button class="consent-button" type="button" data-consent-action="accept">Понятно</button>
+  </aside>
   <dialog class="cube-viewer" id="cube-viewer" aria-labelledby="cube-viewer-title">
     <section class="cube-viewer-panel">
       <header class="cube-viewer-header">
@@ -221,6 +227,6 @@
       <p class="cube-viewer-hint">Потяни куб, чтобы повернуть его. Формула проигрывается ход за ходом.</p>
     </section>
   </dialog>
-  <script type="module" src="./app.js?v=20261221k"></script>
+  <script type="module" src="./app.js?v=20261221l"></script>
 </body>
 </html>

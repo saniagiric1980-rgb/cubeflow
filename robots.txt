@@ -3,4 +3,15 @@ Allow: /
 Disallow: /node_modules/
 Disallow: /vendor/
 
+# Поисковый робот Google и робот AdSense, который проверяет страницы перед
+# показом рекламы. Реклама не должна стоять на страницах, закрытых от него.
+User-agent: Googlebot
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
 Sitemap: https://cubeflow-lake.vercel.app/sitemap.xml
